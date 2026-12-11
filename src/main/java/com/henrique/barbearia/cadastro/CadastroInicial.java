@@ -41,7 +41,13 @@ public class CadastroInicial implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!dados.informado() || usuarios.existeEmail(dados.email())) {
+        if (!dados.informado()) {
+            return;
+        }
+        if (usuarios.existeEmail(dados.email())) {
+            if (barbearias.findByWhatsappPhoneNumberIdAndAtivoTrue(dados.phoneNumberId()).isEmpty()) {
+                log.warn("Cadastro inicial ignorado: o e-mail de CADASTRO_EMAIL já é usado em outra barbearia. Use outro.");
+            }
             return;
         }
         for (String valor : new String[] {dados.barbearia(), dados.telefone(), dados.endereco(), dados.phoneNumberId()}) {
