@@ -27,7 +27,7 @@ class EscolhendoServicoHandler extends EtapaDeLista {
 
     @Override
     List<Opcao> opcoes(Atendimento a, ContextoConversa contexto) {
-        return catalogo.servicosAtivos().stream()
+        return catalogo.servicosOferecidos().stream()
                 .map(s -> new Opcao(Acoes.SERVICO + ":" + s.getId(), s.getNome(),
                         s.getDuracaoMin() + " min · " + Formatos.reais(s.getPreco())))
                 .toList();
@@ -40,13 +40,13 @@ class EscolhendoServicoHandler extends EtapaDeLista {
 
     @Override
     Passo escolher(Atendimento a, ContextoConversa contexto, String valor) {
-        var servico = catalogo.servicosAtivos().stream().filter(s -> s.getId().toString().equals(valor)).findFirst();
+        var servico = catalogo.servicosOferecidos().stream().filter(s -> s.getId().toString().equals(valor)).findFirst();
         if (servico.isEmpty()) {
             return Passo.irPara(EstadoConversa.ESCOLHENDO_SERVICO, contexto,
                     new Texto("Esse serviço não está mais disponível."));
         }
         var novo = contexto.comServico(servico.get().getId());
-        var profissionais = catalogo.profissionaisAtivos();
+        var profissionais = catalogo.profissionaisQueFazem(servico.get().getId());
         // Com um só profissional não há o que perguntar.
         return profissionais.size() == 1
                 ? Passo.irPara(EstadoConversa.ESCOLHENDO_DIA, novo.comProfissional(profissionais.getFirst().getId()))

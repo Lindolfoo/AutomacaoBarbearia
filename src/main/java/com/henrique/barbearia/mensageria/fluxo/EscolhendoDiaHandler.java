@@ -45,8 +45,8 @@ class EscolhendoDiaHandler extends EtapaDeLista {
 
     @Override
     Passo semOpcoes(Atendimento a, ContextoConversa contexto) {
-        boolean haOutroProfissional = contexto.profissionalId() != null && catalogo.profissionaisAtivos().stream()
-                .anyMatch(p -> !p.getId().equals(contexto.profissionalId()));
+        boolean haOutroProfissional = contexto.profissionalId() != null && catalogo.profissionaisQueFazem(contexto.servicoId())
+                .stream().anyMatch(p -> !p.getId().equals(contexto.profissionalId()));
         if (haOutroProfissional) {
             return Passo.irPara(EstadoConversa.ESCOLHENDO_PROFISSIONAL, contexto.comProfissional(null),
                     new Texto("Esse profissional não tem horário livre nos próximos " + DisponibilidadeService.DIAS_A_FRENTE

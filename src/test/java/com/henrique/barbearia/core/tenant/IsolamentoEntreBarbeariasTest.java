@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,6 +94,7 @@ class IsolamentoEntreBarbeariasTest extends BaseDeIntegracao {
         naoEncontrado(() -> catalogo.alterarProfissional(b.ana(), "X", true));
         naoEncontrado(() -> conversas.pausar(conversaB));
         naoEncontrado(() -> catalogo.profissional(b.ana()));
+        naoEncontrado(() -> catalogo.definirServicosDoProfissional(b.ana(), Set.of(a.corte())));
         naoEncontrado(() -> expedientes.alterar(b.beto(), false, List.of()));
         assertThatThrownBy(() -> agendar(a, clienteA, b.corte(), a.ana(), marco(4, 10, 0)))
                 .isInstanceOf(RegraDeNegocioException.class);
@@ -179,6 +181,7 @@ class IsolamentoEntreBarbeariasTest extends BaseDeIntegracao {
         executarEm(loja, () -> agenda.bloquear(loja.ana(), marco(5, 9, 0), marco(5, 12, 0), "Folga"));
         executarEm(loja, () -> expedientes.alterar(loja.beto(), true, List.of(
                 new DiaDeFuncionamento(DayOfWeek.MONDAY, true, LocalTime.of(9, 0), LocalTime.of(12, 0), null, null))));
+        executarEm(loja, () -> catalogo.definirServicosDoProfissional(loja.beto(), Set.of(loja.corte())));
         executarEm(loja, () -> agenda.registrarLembreteEnviado(agendamento.id()));
         aguardarProcessamento();
         return agendamento;

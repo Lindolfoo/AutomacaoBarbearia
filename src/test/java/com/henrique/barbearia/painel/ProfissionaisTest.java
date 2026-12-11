@@ -68,6 +68,53 @@ class ProfissionaisTest extends BaseDeIntegracao {
     }
 
     @Test
+    void servicoQueOProfissionalNaoFazSomeDoRoboEDoEncaixe() throws Exception {
+        assertThat(navegador.abrir(ana).getContentAsString()).containsPattern("value=\"" + loja.barba() + "\" checked");
+        long marcado = agendar(loja, criarCliente(loja, "Davi"), loja.barba(), loja.ana(), marco(4, 9, 0)).id();
+        navegador.enviar(ana + "/servicos", "servico", "" + loja.corte());
+        assertThat(navegador.texto(ana)).contains("Serviços salvos.");
+        assertThat(navegador.abrir(ana).getContentAsString()).doesNotContainPattern("value=\"" + loja.barba() + "\" checked");
+
+        var caio = novoContato(loja, "Caio");
+        caio.tocaNoId("menu:agendar");
+        caio.toca("Barba");
+        assertThat(caio.titulosNaTela()).as("só o Beto faz: nem pergunta").startsWith("seg, 02/03");
+        caio.toca("ter, 03/03", "09:00");
+        caio.tocaNoId("menu:agendar");
+        caio.toca("Corte");
+        assertThat(caio.titulosNaTela()).containsExactly("Qualquer um", "Ana", "Beto");
+
+        long cliente = criarCliente(loja, "Enzo");
+        assertThatThrownBy(() -> agendar(loja, cliente, loja.barba(), loja.ana(), marco(5, 9, 0)))
+                .isInstanceOf(HorarioIndisponivelException.class);
+        assertThatThrownBy(() -> agendar(loja, cliente, loja.barba(), null, marco(3, 9, 0))).as("o Beto está ocupado")
+                .isInstanceOf(HorarioIndisponivelException.class);
+        assertThat(navegador.enviarHtmx("/painel/encaixe", "clienteId", "" + cliente, "servicoId", "" + loja.barba(),
+                "profissionalId", "" + loja.ana(), "dia", "2026-03-05", "hora", "10:00").getContentAsString())
+                .contains("não faz Barba");
+        navegador.enviar("/painel/agendamentos/" + marcado + "/remarcar", "profissionalId", "" + loja.ana(),
+                "dia", "2026-03-04", "hora", "11:00");
+        assertThat(agendamento(loja, marcado).inicio()).as("o que já era da Ana continua com ela").isEqualTo(marco(4, 11, 0));
+    }
+
+    @Test
+    void servicoQueNinguemFazNaoApareceNoRobo() throws Exception {
+        navegador.abrir(ana);
+        navegador.enviar(ana + "/servicos", "servico", "" + loja.corte());
+        navegador.enviar("/painel/profissionais/" + loja.beto() + "/servicos", "servico", "" + loja.corte());
+        var caio = novoContato(loja, "Caio");
+        caio.tocaNoId("menu:agendar");
+        assertThat(caio.titulosNaTela()).containsExactly("Corte");
+
+        navegador.abrir(ana);
+        navegador.enviar(ana + "/servicos");
+        assertThat(navegador.texto(ana)).contains("Escolha pelo menos um serviço.");
+        navegador.enviar(ana + "/servicos", "servico", "" + loja.corte(), "servico", "" + loja.barba());
+        caio.tocaNoId("menu:agendar");
+        assertThat(caio.titulosNaTela()).containsExactly("Corte", "Barba");
+    }
+
+    @Test
     void horarioInvalidoNaoApagaOAnterior() throws Exception {
         navegador.abrir(ana);
         navegador.enviar(ana + "/horario", "proprio", "true", "TUESDAY.aberto", "on", "TUESDAY.abre", "10:00", "TUESDAY.fecha", "11:00");

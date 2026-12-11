@@ -15,8 +15,10 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +49,7 @@ public class DisponibilidadeService {
     private final BarbeariaService barbearias;
     private final ExpedienteService expedientes;
     private final ServicoRepository servicos;
+    private final ServicoRecusadoRepository recusados;
     private final ProfissionalRepository profissionais;
     private final AgendamentoRepository agendamentos;
     private final BloqueioAgendaRepository bloqueios;
@@ -62,23 +65,33 @@ public class DisponibilidadeService {
         return livresPorDia(pedido, dia, dia.plusDays(1)).getOrDefault(dia, List.of());
     }
 
-    /** Vagas de hoje em diante, em ordem de horário, em que cabe pelo menos o serviço mais curto. */
+    /** Vagas de hoje em diante, em ordem de horário, em que cabe pelo menos o serviço mais curto do profissional. */
     public List<PeriodoLivre> periodosLivres(LocalDate dia) {
-        var minimo = servicos.findByAtivoTrueOrderById().stream().map(Servico::duracao).min(Comparator.naturalOrder());
-        if (minimo.isEmpty()) {
-            return List.of();
-        }
         var barbearia = barbearias.atual();
         var ativos = profissionais.findByAtivoTrueOrderById();
         var semanas = expedientes.semanas(ativos);
         var ocupados = ocupados(barbearia.fuso(), null, dia, dia.plusDays(1));
-        return ativos.stream()
+        var minimos = servicoMaisCurto(ativos);
+        return ativos.stream().filter(p -> minimos.containsKey(p.getId()))
                 .flatMap(p -> CalculadoraDisponibilidade.periodosLivres(
-                                turnos(semanas.get(p.getId()), barbearia.fuso(), dia, dia.plusDays(1)), minimo.get(),
+                                turnos(semanas.get(p.getId()), barbearia.fuso(), dia, dia.plusDays(1)), minimos.get(p.getId()),
                                 ocupados.getOrDefault(p.getId(), List.of()), proximoHorarioRedondo()).stream()
                         .map(i -> new PeriodoLivre(p.getId(), p.getNome(), i.inicio(), i.fim())))
                 .sorted(Comparator.comparing(PeriodoLivre::inicio))
                 .toList();
+    }
+
+    /** Duração do serviço mais curto de cada um. Quem não faz nenhum serviço ativo fica de fora. */
+    private Map<Long, Duration> servicoMaisCurto(List<Profissional> profissionais) {
+        var naoFazem = recusados.findAll().stream().collect(Collectors.groupingBy(ServicoRecusado::getProfissionalId,
+                Collectors.mapping(ServicoRecusado::getServicoId, Collectors.toSet())));
+        var ativos = servicos.findByAtivoTrueOrderById();
+        var minimos = new HashMap<Long, Duration>();
+        profissionais.forEach(p -> ativos.stream()
+                .filter(s -> !naoFazem.getOrDefault(p.getId(), Set.of()).contains(s.getId()))
+                .map(Servico::duracao).min(Comparator.naturalOrder())
+                .ifPresent(duracao -> minimos.put(p.getId(), duracao)));
+        return minimos;
     }
 
     /** 14:07 vira 14:10. */
@@ -89,7 +102,9 @@ public class DisponibilidadeService {
 
     private Map<LocalDate, List<Instant>> livresPorDia(Pedido pedido, LocalDate de, LocalDate ate) {
         var duracao = duracao(pedido);
+        var naoFazem = recusados.profissionaisQueNaoFazem(pedido.servicoId());
         var candidatos = profissionais.findByAtivoTrueOrderById().stream()
+                .filter(p -> !naoFazem.contains(p.getId()))
                 .filter(p -> pedido.profissionalId() == null || p.getId().equals(pedido.profissionalId()))
                 .toList();
         var porProfissional = livres(candidatos, duracao, pedido.remarcandoId(), de, ate);
