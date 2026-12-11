@@ -1,6 +1,7 @@
 package com.henrique.barbearia.painel;
 
 import com.henrique.barbearia.agenda.AgendaService;
+import com.henrique.barbearia.agenda.AgendamentoView;
 import com.henrique.barbearia.agenda.CatalogoService;
 import com.henrique.barbearia.agenda.ConsultaAgendaService;
 import com.henrique.barbearia.agenda.DisponibilidadeService;
@@ -9,12 +10,14 @@ import com.henrique.barbearia.agenda.StatusAgendamento;
 import com.henrique.barbearia.core.barbearia.BarbeariaService;
 import com.henrique.barbearia.core.barbearia.Expediente;
 import com.henrique.barbearia.mensageria.conversa.ConversaService;
+import com.henrique.barbearia.shared.Formatos;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.HashMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -91,6 +94,29 @@ class AgendaController {
     String cancelar(@PathVariable long id, HttpServletRequest requisicao) {
         agenda.cancelarPelaBarbearia(id);
         return Origem.redirecionar(requisicao);
+    }
+
+    @GetMapping("/agendamentos/{id}/remarcar")
+    String escolherNovoHorario(@PathVariable long id, Model model) {
+        var agendamento = consulta.buscar(id).filter(AgendamentoView::pendente)
+                .orElseThrow(() -> new NaoEncontradoException("Este horário não está mais ativo."));
+        var inicio = agendamento.inicio().atZone(barbearias.atual().fuso());
+        model.addAttribute("a", agendamento);
+        model.addAttribute("dia", inicio.toLocalDate());
+        model.addAttribute("hora", inicio.toLocalTime());
+        model.addAttribute("hoje", consulta.hoje());
+        model.addAttribute("profissionais", catalogo.profissionaisAtivos());
+        return "painel/remarcar";
+    }
+
+    @PostMapping("/agendamentos/{id}/remarcar")
+    String remarcar(@PathVariable long id, @RequestParam long profissionalId, @RequestParam LocalDate dia,
+                    @RequestParam LocalTime hora, RedirectAttributes avisos) {
+        var fuso = barbearias.atual().fuso();
+        var novo = agenda.remarcarPelaBarbearia(id, profissionalId, dia.atTime(hora).atZone(fuso).toInstant());
+        avisos.addFlashAttribute("sucesso", "Horário alterado para " + Formatos.diaEHora(novo.inicio(), fuso)
+                + ", com " + novo.profissional() + ".");
+        return "redirect:/painel/agendamentos/" + id;
     }
 
     @GetMapping("/bloqueios/novo")

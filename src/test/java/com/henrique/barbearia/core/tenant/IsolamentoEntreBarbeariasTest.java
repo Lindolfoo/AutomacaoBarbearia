@@ -84,6 +84,7 @@ class IsolamentoEntreBarbeariasTest extends BaseDeIntegracao {
         naoEncontrado(() -> agenda.remarcar(agendamentoB.id(), clienteB, null, marco(4, 10, 0)));
         naoEncontrado(() -> agenda.cancelarPeloCliente(agendamentoB.id(), clienteB));
         naoEncontrado(() -> agenda.cancelarPelaBarbearia(agendamentoB.id()));
+        naoEncontrado(() -> agenda.remarcarPelaBarbearia(agendamentoB.id(), a.ana(), marco(4, 10, 0)));
         naoEncontrado(() -> agenda.encerrar(agendamentoB.id(), StatusAgendamento.CONCLUIDO));
         naoEncontrado(() -> agenda.desbloquear(bloqueioB));
         naoEncontrado(() -> agenda.agendar(clienteB, a.corte(), a.ana(), marco(4, 10, 0)));

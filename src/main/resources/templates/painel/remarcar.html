@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Remarcar')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel/agendamentos/{id}(id=${a.id})}, 'Atendimento')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <h1>Remarcar</h1>
+    <form class="cartao pilha" th:action="@{/painel/agendamentos/{id}/remarcar(id=${a.id})}" method="post" hx-boost="true" hx-disabled-elt="find button.principal">
+        <div><b th:text="${a.cliente}"></b>
+            <p th:text="|${a.servico} · ${@telas.minutos(a.inicio, a.fim)} min · com ${a.profissional}|"></p></div>
+        <label>Profissional
+            <select name="profissionalId" required>
+                <option th:each="p : ${profissionais}" th:value="${p.id}" th:selected="${p.id == a.profissionalId}" th:text="${p.nome}"></option>
+            </select>
+        </label>
+        <div class="dupla">
+            <label>Dia <input type="date" name="dia" th:value="${dia}" th:min="${hoje}" required></label>
+            <label>Hora <input type="time" name="hora" th:value="${hora}" required></label>
+        </div>
+        <small th:if="${a.telefone != null}">O cliente recebe o novo horário pelo WhatsApp.</small>
+        <button class="principal">Mudar horário</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('agenda')}"></nav>
+</body>
+</html>
