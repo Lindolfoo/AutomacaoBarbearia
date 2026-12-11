@@ -3,15 +3,19 @@ package com.henrique.barbearia.painel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.henrique.barbearia.agenda.AvisosService;
+import com.henrique.barbearia.core.usuario.UsuarioRepository;
+import com.henrique.barbearia.core.usuario.UsuarioService;
 import com.henrique.barbearia.mensageria.envio.MensagemSaida;
 import com.henrique.barbearia.mensageria.envio.MensagemSaida.Template;
 import com.henrique.barbearia.suporte.BaseDeIntegracao;
 import com.henrique.barbearia.suporte.Loja;
 import com.henrique.barbearia.suporte.Navegador;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.support.TransactionOperations;
 
 /** O sino do painel e o aviso opcional no WhatsApp do dono. */
 class AvisosTest extends BaseDeIntegracao {
@@ -20,6 +24,9 @@ class AvisosTest extends BaseDeIntegracao {
     private static final String TELEFONE_DO_DONO = "5511919904130";
 
     @Autowired AvisosService avisos;
+    @Autowired UsuarioService usuarioService;
+    @Autowired UsuarioRepository usuarios;
+    @Autowired TransactionOperations transacao;
     private Loja loja;
     private Navegador dono;
 
@@ -86,6 +93,18 @@ class AvisosTest extends BaseDeIntegracao {
         assertThat(em(loja, () -> avisos.recentes(loja.ana()))).extracting(a -> a.tipo().name())
                 .containsExactly("REMARCADO", "MARCADO_PELO_CLIENTE");
         assertThat(em(loja, () -> avisos.recentes(loja.beto()))).extracting(a -> a.tipo().name()).containsExactly("REMARCADO");
+    }
+
+    /** Regravar o usuário inteiro traria a senha antiga de volta. */
+    @Test
+    void abrirOSinoNaoDesfazTrocaDeSenhaFeitaAoMesmoTempo() {
+        long usuario = loja.dono().getId();
+        executarEm(loja, () -> transacao.executeWithoutResult(t -> {
+            usuarios.findById(usuario); // o sino já leu o usuário
+            CompletableFuture.runAsync(() -> executarEm(loja, () -> usuarioService.trocarSenha(usuario, SENHA, "nova-senha-1"))).join();
+            avisos.marcarComoVistos(usuario);
+        }));
+        assertThat(usuarioService.autenticar(loja.dono().getEmail(), "nova-senha-1")).isPresent();
     }
 
     @Test

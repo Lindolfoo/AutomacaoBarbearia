@@ -1,5 +1,6 @@
 package com.henrique.barbearia.core.usuario;
 
+import com.henrique.barbearia.core.tenant.TenantContext;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import com.henrique.barbearia.shared.RegraDeNegocioException;
 import java.nio.charset.StandardCharsets;
@@ -51,9 +52,8 @@ public class UsuarioService {
     /** @return a marca anterior */
     @Transactional
     public Instant marcarAvisosVistos(long usuarioId, Instant agora) {
-        var usuario = usuarios.findById(usuarioId).orElseThrow();
-        var anterior = usuario.getAvisosVistosEm();
-        usuario.verAvisos(agora);
+        var anterior = usuarios.findById(usuarioId).orElseThrow().getAvisosVistosEm();
+        usuarios.marcarAvisosVistos(usuarioId, TenantContext.atual(), agora);
         return anterior;
     }
 

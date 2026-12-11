@@ -39,10 +39,6 @@ public class Usuario extends EntidadeDoTenant {
         return usuario;
     }
 
-    void verAvisos(Instant agora) {
-        this.avisosVistosEm = agora;
-    }
-
     /** Invalida as sessões abertas. O token guarda a emissão em segundos, por isso o truncamento. */
     final void trocarSenha(String novoHash, Instant agora) {
         this.senhaHash = novoHash;
