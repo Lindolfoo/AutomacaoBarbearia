@@ -32,6 +32,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             """, nativeQuery = true)
     boolean sessaoValida(long id, long barbeariaId, Instant tokenEmitidoEm);
 
+    Optional<Usuario> findByProfissionalId(long profissionalId);
+
     /** Em todas as barbearias, por isso nativa. */
     @Query(value = "SELECT EXISTS (SELECT 1 FROM usuario WHERE lower(email) = lower(:email))", nativeQuery = true)
     boolean existeEmail(String email);

@@ -1,5 +1,6 @@
 package com.henrique.barbearia.agenda;
 
+import com.henrique.barbearia.core.usuario.UsuarioService;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import com.henrique.barbearia.shared.RegraDeNegocioException;
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ public class CatalogoService {
     private final ProfissionalRepository profissionais;
     private final ServicoRecusadoRepository recusados;
     private final AgendamentoRepository agendamentos;
+    private final UsuarioService usuarios;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -92,10 +94,17 @@ public class CatalogoService {
         return profissionais.save(new Profissional(nome));
     }
 
-    /** @return quantos horários futuros ele ainda tem; desativar não os cancela */
+    /**
+     * Desativar também tira o acesso dele ao painel.
+     *
+     * @return quantos horários futuros ele ainda tem; desativar não os cancela
+     */
     public long alterarProfissional(long id, String nome, boolean ativo) {
         profissionais.findById(id).orElseThrow(() -> new NaoEncontradoException("Profissional não encontrado."))
                 .alterar(nome, ativo);
+        if (!ativo) {
+            usuarios.removerAcesso(id);
+        }
         return agendamentos.countByProfissionalIdAndInicioAfterAndStatusIn(
                 id, clock.instant(), StatusAgendamento.PENDENTES);
     }

@@ -71,6 +71,7 @@ necessariamente na ordem de chegada.
 
 **Segurança**
 - Segredos só em variáveis de ambiente. Não registre em log telefone, conteúdo de mensagem ou token.
+- O barbeiro (`Papel.PROFISSIONAL`) não vê faturamento, clientes nem cadastros. Desativar o profissional apaga o login dele.
 - Formulários do painel usam `th:action` (inclui o token CSRF). Nada de JavaScript inline (CSP).
 
 **Painel**

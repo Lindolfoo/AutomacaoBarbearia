@@ -1,9 +1,11 @@
 package com.henrique.barbearia.core.usuario;
 
+import com.henrique.barbearia.shared.NaoEncontradoException;
 import com.henrique.barbearia.shared.RegraDeNegocioException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioService {
 
     public static final int TAMANHO_MINIMO_SENHA = 8;
+    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
+
     private final UsuarioRepository usuarios;
     private final PasswordEncoder codificador;
     private final Clock clock;
@@ -41,6 +45,40 @@ public class UsuarioService {
         }
         usuario.trocarSenha(codificar(novaSenha), clock.instant());
         return usuario;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<String> emailDoProfissional(long profissionalId) {
+        return usuarios.findByProfissionalId(profissionalId).map(Usuario::getEmail);
+    }
+
+    @Transactional
+    public void criarAcesso(long profissionalId, String nome, String email, String senha) {
+        String endereco = email.strip();
+        if (endereco.length() > 180 || !EMAIL.matcher(endereco).matches()) {
+            throw new RegraDeNegocioException("Confira o e-mail.");
+        }
+        if (usuarios.findByProfissionalId(profissionalId).isPresent()) {
+            throw new RegraDeNegocioException("Esse profissional já tem acesso ao painel.");
+        }
+        if (usuarios.existeEmail(endereco)) {
+            throw new RegraDeNegocioException("Esse e-mail já está em uso.");
+        }
+        usuarios.save(Usuario.doProfissional(profissionalId, nome, endereco, codificar(senha), clock.instant()));
+    }
+
+    /** O dono define uma senha nova para o barbeiro que esqueceu a dele. Derruba as sessões abertas. */
+    @Transactional
+    public void redefinirSenhaDoProfissional(long profissionalId, String novaSenha) {
+        usuarios.findByProfissionalId(profissionalId)
+                .orElseThrow(() -> new NaoEncontradoException("Esse profissional não tem acesso ao painel."))
+                .trocarSenha(codificar(novaSenha), clock.instant());
+    }
+
+    /** Derruba na hora as sessões abertas: sem o usuário, o token deixa de valer. */
+    @Transactional
+    public void removerAcesso(long profissionalId) {
+        usuarios.findByProfissionalId(profissionalId).ifPresent(usuarios::delete);
     }
 
     public String codificar(String senha) {

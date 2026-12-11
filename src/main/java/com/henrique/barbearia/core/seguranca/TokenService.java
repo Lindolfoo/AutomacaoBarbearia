@@ -23,16 +23,18 @@ public class TokenService {
 
     public String gerar(Usuario usuario) {
         var agora = clock.instant();
-        var claims = JwtClaimsSet.builder()
+        var dados = JwtClaimsSet.builder()
                 .subject(usuario.getId().toString())
                 .issuedAt(agora)
                 .expiresAt(agora.plus(propriedades.jwtValidade()))
                 .claim(UsuarioLogado.BARBEARIA, usuario.getBarbeariaId())
                 .claim(UsuarioLogado.NOME, usuario.getNome())
-                .claim(UsuarioLogado.PAPEL, usuario.getPapel().name())
-                .build();
+                .claim(UsuarioLogado.PAPEL, usuario.getPapel().name());
+        if (usuario.getProfissionalId() != null) {
+            dados.claim(UsuarioLogado.PROFISSIONAL, usuario.getProfissionalId());
+        }
         var cabecalho = JwsHeader.with(MacAlgorithm.HS256).build();
-        return codificador.encode(JwtEncoderParameters.from(cabecalho, claims)).getTokenValue();
+        return codificador.encode(JwtEncoderParameters.from(cabecalho, dados.build())).getTokenValue();
     }
 
     public ResponseCookie cookie(Usuario usuario) {

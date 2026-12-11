@@ -2,6 +2,7 @@ package com.henrique.barbearia.painel;
 
 import com.henrique.barbearia.agenda.StatusAgendamento;
 import com.henrique.barbearia.core.barbearia.Barbearia;
+import com.henrique.barbearia.core.seguranca.UsuarioLogado;
 import com.henrique.barbearia.shared.Formatos;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -101,6 +102,11 @@ class Telas {
 
     public String reais(BigDecimal valor) {
         return Formatos.reais(valor);
+    }
+
+    /** No encaixe, o barbeiro vê só o final: basta para reconhecer o cliente, sem dar acesso à lista de contatos. */
+    public String telefone(String telefone, UsuarioLogado usuario) {
+        return usuario.dono() || telefone == null ? telefone(telefone) : "final " + telefone.substring(telefone.length() - 4);
     }
 
     /** 5511919904130 vira (11) 91990-4130. */

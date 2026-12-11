@@ -1,7 +1,7 @@
 # Automação para barbearia
 
 O cliente marca horário pelo WhatsApp, recebe um lembrete 24 h antes e é convidado a voltar quando some.
-O dono acompanha a agenda num painel feito para o celular. Um só servidor atende várias barbearias, e cada
+O dono acompanha a agenda num painel feito para o celular, e cada barbeiro pode ter o próprio login. Um só servidor atende várias barbearias, e cada
 uma vê apenas os próprios dados.
 
 ## Rodar na sua máquina

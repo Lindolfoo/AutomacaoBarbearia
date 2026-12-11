@@ -29,6 +29,27 @@
         </div>
         <button class="principal">Salvar horário</button>
     </form>
+
+    <h2>Acesso ao painel</h2>
+    <section class="cartao">
+        <p>Com login próprio, o profissional vê a agenda, marca, dá baixa e responde às conversas. Não vê faturamento, clientes nem ajustes.</p>
+        <p class="vazio" th:if="${email == null and !p.ativo}">Reative o profissional para criar um acesso.</p>
+        <form class="pilha" th:if="${email == null and p.ativo}" th:action="@{/painel/profissionais/{id}/acesso(id=${p.id})}" method="post">
+            <label>E-mail <input type="email" name="email" maxlength="180" autocomplete="off" required></label>
+            <label>Senha provisória (mínimo de 8 caracteres) <input type="password" name="senha" minlength="8" autocomplete="new-password" required></label>
+            <button class="principal">Criar acesso</button>
+        </form>
+        <th:block th:if="${email != null}">
+            <p class="forte" th:text="${email}"></p>
+            <form class="pilha" th:action="@{/painel/profissionais/{id}/acesso/senha(id=${p.id})}" method="post">
+                <label>Nova senha (mínimo de 8 caracteres) <input type="password" name="senha" minlength="8" autocomplete="new-password" required></label>
+                <button>Trocar senha</button>
+            </form>
+            <form th:action="@{/painel/profissionais/{id}/acesso/remover(id=${p.id})}" method="post" hx-boost="true" hx-push-url="false" hx-confirm="Remover o acesso? O login deixa de funcionar na hora.">
+                <button class="perigo largo">Remover acesso</button>
+            </form>
+        </th:block>
+    </section>
 </main>
 <nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
 </body>

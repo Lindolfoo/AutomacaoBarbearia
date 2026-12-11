@@ -247,6 +247,8 @@ main > h2:not(.secao) { margin: 24px 0 12px; }
     .funcionamento legend { grid-column: 1 / -1; }
 }
 
+section.cartao > form { margin-top: 14px; }
+
 /* Página de privacidade e rodapé do login */
 .leitura h2 { margin: 24px 0 6px; }
 .leitura p + p { margin-top: 10px; }

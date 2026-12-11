@@ -178,6 +178,22 @@ class SegurancaTest extends BaseDeIntegracao {
     }
 
     @Test
+    void barbeiroNaoAlcancaContatosNemPrecosPorOutrosCaminhos() throws Exception {
+        String telefone = em(loja, () -> clientes.cadastrar("Caio Prado", "(11) 97777-1234")).getTelefone();
+        long id = jdbc.queryForObject("SELECT id FROM cliente WHERE barbearia_id = ?", Long.class, loja.id());
+        chamarApi(tokens.gerar(loja.barbeiro())).andExpect(status().isForbidden());
+
+        var barbeiro = novoNavegador().entrar(loja.barbeiro().getEmail(), SENHA);
+        var dono = novoNavegador().entrar(loja.dono().getEmail(), SENHA);
+        assertThat(telefone).isEqualTo("5511977771234");
+        for (String pagina : List.of("/painel/encaixe/clientes?nome=caio", "/painel/encaixe/cliente?id=" + id,
+                "/painel/encaixe?cliente=" + id)) {
+            assertThat(barbeiro.abrir(pagina).getContentAsString()).as(pagina).contains("Caio Prado", "final 1234").doesNotContain("97777");
+            assertThat(dono.abrir(pagina).getContentAsString()).as(pagina).contains("(11) 97777-1234");
+        }
+    }
+
+    @Test
     void paginaDePrivacidadeEPublicaEExplicaComoApagarOsDados() throws Exception {
         var visitante = novoNavegador();
         assertThat(visitante.abrir("/login").getContentAsString()).contains("href=\"/privacidade\"");

@@ -6,6 +6,7 @@ import com.henrique.barbearia.agenda.ConsultaAgendaService;
 import com.henrique.barbearia.agenda.DisponibilidadeService;
 import com.henrique.barbearia.agenda.DisponibilidadeService.PeriodoLivre;
 import com.henrique.barbearia.agenda.StatusAgendamento;
+import com.henrique.barbearia.core.seguranca.UsuarioLogado;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -13,6 +14,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,14 +39,20 @@ class HojeController {
     record Linha(Instant inicio, AgendamentoView agendamento, PeriodoLivre livre) {
     }
 
+    private static final long TODOS = 0;
+
     private final ConsultaAgendaService consulta;
     private final DisponibilidadeService disponibilidade;
     private final CatalogoService catalogo;
     private final Clock clock;
 
-    /** @param profissional nulo = todos */
+    /** @param filtro 0 = todos; ausente = quem está logado, se for um barbeiro, ou todos, se for o dono */
     @GetMapping("/painel")
-    String hoje(@RequestParam(required = false) Long profissional, Model model) {
+    String hoje(@RequestParam(name = "profissional", required = false) Long filtro, @AuthenticationPrincipal Jwt token,
+                Model model) {
+        var usuario = UsuarioLogado.de(token);
+        Long escolhido = filtro == null ? usuario.profissionalId() : filtro;
+        Long profissional = escolhido == null || escolhido == TODOS ? null : escolhido;
         var hoje = consulta.hoje();
         var agora = clock.instant();
         var doDia = consulta.agendamentos(hoje, hoje.plusDays(1));
@@ -56,7 +65,7 @@ class HojeController {
         model.addAttribute("hoje", hoje);
         model.addAttribute("profissionais", catalogo.profissionaisAtivos());
         model.addAttribute("escolhido", profissional);
-        model.addAttribute("resumo", ResumoDoDia.de(doDia));
+        model.addAttribute("resumo", ResumoDoDia.de(usuario.dono() ? doDia : visiveis));
         model.addAttribute("atuais", pendentes.stream()
                 .filter(a -> !a.inicio().isAfter(agora) && a.fim().isAfter(agora)).toList());
         model.addAttribute("semBaixa", pendentes.stream().filter(a -> !a.fim().isAfter(agora)).toList());
