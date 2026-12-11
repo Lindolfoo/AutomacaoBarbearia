@@ -1,0 +1,215 @@
+package com.henrique.barbearia.agenda;
+
+import com.henrique.barbearia.agenda.DisponibilidadeService.Pedido;
+import com.henrique.barbearia.core.barbearia.BarbeariaService;
+import com.henrique.barbearia.core.cliente.ClienteAnonimizado;
+import com.henrique.barbearia.core.cliente.ClienteRepository;
+import com.henrique.barbearia.core.tenant.TenantContext;
+import com.henrique.barbearia.shared.NaoEncontradoException;
+import com.henrique.barbearia.shared.RegraDeNegocioException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Marca, remarca, cancela e encerra horários. As regras de negócio são conferidas antes de qualquer gravação,
+ * por isso {@code noRollbackFor}: a conversa do WhatsApp pode tratar o erro e continuar na mesma transação.
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional(noRollbackFor = {RegraDeNegocioException.class, NaoEncontradoException.class})
+public class AgendaService {
+
+    /** Impede que um só número ocupe a agenda inteira, com folga para quem marca para a família. */
+    static final int MAXIMO_DE_PENDENTES = 5;
+
+    /** O cliente sentou na cadeira e o dono só marcou alguns minutos depois. */
+    static final Duration ATRASO_ACEITO_NO_ENCAIXE = Duration.ofMinutes(15);
+
+    private final AgendamentoRepository agendamentos;
+    private final EventoAgendaRepository historico;
+    private final BloqueioAgendaRepository bloqueios;
+    private final ServicoRepository servicos;
+    private final ProfissionalRepository profissionais;
+    private final ClienteRepository clientes;
+    private final DisponibilidadeService disponibilidade;
+    private final BarbeariaService barbearias;
+    private final ApplicationEventPublisher eventos;
+    private final Clock clock;
+
+    /** @param profissionalId nulo = qualquer um; fica com quem tiver menos atendimentos no dia */
+    public AgendamentoView agendar(long clienteId, long servicoId, Long profissionalId, Instant inicio) {
+        var servico = servicos.findById(servicoId).filter(Servico::isAtivo)
+                .orElseThrow(() -> new RegraDeNegocioException("Esse serviço não está mais disponível."));
+        var cliente = clientes.findById(clienteId)
+                .orElseThrow(() -> new NaoEncontradoException("Cliente não encontrado."));
+        var pendentes = agendamentos.futurosDoCliente(clienteId, clock.instant(), StatusAgendamento.PENDENTES);
+        if (pendentes.size() >= MAXIMO_DE_PENDENTES) {
+            throw new RegraDeNegocioException("Você já tem " + MAXIMO_DE_PENDENTES
+                    + " horários marcados. Para marcar mais, fale com um atendente.");
+        }
+        var profissional = travarProfissionalLivre(new Pedido(servicoId, profissionalId, null), inicio);
+        var agendamento = agendamentos.saveAndFlush(
+                new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false));
+        return AgendamentoView.de(agendamento);
+    }
+
+    /**
+     * Horário marcado pela própria barbearia. O dono decide: pode ser fora do expediente e em qualquer minuto,
+     * mas nunca em cima de outro atendimento ou de um bloqueio.
+     */
+    public AgendamentoView encaixar(long clienteId, long servicoId, long profissionalId, Instant inicio) {
+        var servico = servicos.findById(servicoId).filter(Servico::isAtivo)
+                .orElseThrow(() -> new RegraDeNegocioException("Escolha um serviço ativo."));
+        var cliente = clientes.findById(clienteId).filter(c -> !c.isAnonimizado())
+                .orElseThrow(() -> new NaoEncontradoException("Cliente não encontrado."));
+        if (inicio.isBefore(clock.instant().minus(ATRASO_ACEITO_NO_ENCAIXE))) {
+            throw new RegraDeNegocioException("Esse horário já passou.");
+        }
+        var profissional = profissionais.travarAtivos(profissionalId).stream().findFirst()
+                .orElseThrow(() -> new RegraDeNegocioException("Escolha um profissional ativo."));
+        var horario = Intervalo.de(inicio, servico.duracao());
+        if (ocupado(profissionalId, horario)) {
+            throw new RegraDeNegocioException(profissional.getNome() + " já está ocupado nesse horário. "
+                    + servico.getNome() + " leva " + servico.duracao().toMinutes() + " minutos.");
+        }
+        var agendamento = agendamentos.saveAndFlush(
+                new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false));
+        return AgendamentoView.de(agendamento);
+    }
+
+    private boolean ocupado(long profissionalId, Intervalo horario) {
+        return agendamentos.ocupacoes(horario.inicio(), horario.fim()).stream()
+                        .anyMatch(o -> o.profissionalId() == profissionalId)
+                || bloqueios.noPeriodo(horario.inicio(), horario.fim()).stream()
+                        .anyMatch(b -> b.getProfissional().getId() == profissionalId);
+    }
+
+    public AgendamentoView remarcar(long agendamentoId, long clienteId, Long profissionalId, Instant novoInicio) {
+        var agendamento = doCliente(agendamentoId, clienteId);
+        var profissional = travarProfissionalLivre(
+                new Pedido(agendamento.getServico().getId(), profissionalId, agendamentoId), novoInicio);
+        agendamento.remarcar(profissional, novoInicio, clock.instant());
+        agendamentos.flush();
+        // O job pode ter marcado o lembrete do horário antigo depois que este agendamento foi lido.
+        agendamentos.devolverLembrete(agendamentoId, TenantContext.atual());
+        registrar(agendamentoId, EventoAgenda.Tipo.REMARCADO);
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamentoId, true));
+        return AgendamentoView.de(agendamento);
+    }
+
+    public void confirmar(long agendamentoId, long clienteId) {
+        doCliente(agendamentoId, clienteId).confirmar(clock.instant());
+    }
+
+    public void cancelarPeloCliente(long agendamentoId, long clienteId) {
+        doCliente(agendamentoId, clienteId).cancelar(clock.instant());
+        registrar(agendamentoId, EventoAgenda.Tipo.CANCELADO_PELO_CLIENTE);
+        eventos.publishEvent(new AgendamentoCancelado(TenantContext.atual(), agendamentoId, true));
+    }
+
+    public void cancelarPelaBarbearia(long agendamentoId) {
+        obter(agendamentoId).cancelar(clock.instant());
+        eventos.publishEvent(new AgendamentoCancelado(TenantContext.atual(), agendamentoId, false));
+    }
+
+    public void registrarLembreteEnviado(long agendamentoId) {
+        registrar(agendamentoId, EventoAgenda.Tipo.LEMBRETE_ENVIADO);
+    }
+
+    private void registrar(long agendamentoId, EventoAgenda.Tipo tipo) {
+        historico.save(new EventoAgenda(agendamentoId, tipo, clock.instant()));
+    }
+
+    public void encerrar(long agendamentoId, StatusAgendamento resultado) {
+        var agendamento = obter(agendamentoId);
+        agendamento.encerrar(resultado, clock.instant());
+        agendamentos.flush();
+        var cliente = agendamento.getCliente();
+        cliente.registrarUltimaVisita(agendamentos.ultimaVisita(cliente.getId()));
+    }
+
+    /** @param profissionalId nulo = todos os profissionais ativos (feriado, por exemplo) */
+    public void bloquear(Long profissionalId, Instant inicio, Instant fim, String motivo) {
+        if (!inicio.isBefore(fim)) {
+            throw new RegraDeNegocioException("O início do bloqueio deve ser antes do fim.");
+        }
+        var periodo = new Intervalo(inicio, fim);
+        var travados = profissionais.travarAtivos(profissionalId);
+        if (travados.isEmpty()) {
+            throw new RegraDeNegocioException("Escolha um profissional ativo.");
+        }
+        var ids = travados.stream().map(Profissional::getId).collect(Collectors.toSet());
+        var conflitos = agendamentos.ativosNoPeriodo(inicio, fim).stream()
+                .filter(a -> a.pendente() && ids.contains(a.getProfissional().getId())).count();
+        if (conflitos > 0) {
+            throw new RegraDeNegocioException("Há " + conflitos
+                    + " atendimento(s) marcado(s) nesse período. Cancele antes de bloquear.");
+        }
+        String texto = motivo == null || motivo.isBlank() ? null : motivo.strip();
+        if (texto != null && texto.length() > 120) {
+            throw new RegraDeNegocioException("O motivo pode ter até 120 caracteres.");
+        }
+        travados.forEach(p -> bloqueios.save(new BloqueioAgenda(p, periodo, texto)));
+    }
+
+    public void desbloquear(long bloqueioId) {
+        bloqueios.delete(bloqueios.findById(bloqueioId)
+                .orElseThrow(() -> new NaoEncontradoException("Bloqueio não encontrado.")));
+    }
+
+    /** Horários futuros de um cliente que pediu exclusão são liberados, sem avisá-lo. */
+    @EventListener
+    void aoAnonimizar(ClienteAnonimizado evento) {
+        var agora = clock.instant();
+        agendamentos.futurosDoCliente(evento.clienteId(), agora, StatusAgendamento.PENDENTES)
+                .forEach(a -> a.cancelar(agora));
+    }
+
+    /**
+     * Trava antes de conferir: quem chegar depois espera esta transação terminar e já enxerga o novo
+     * agendamento. A conferência refaz o cálculo completo, então também barra bloqueio, dia fechado e passado.
+     */
+    private Profissional travarProfissionalLivre(Pedido pedido, Instant inicio) {
+        var candidatos = profissionais.travarAtivos(pedido.profissionalId());
+        var fuso = barbearias.atual().fuso();
+        var dia = inicio.atZone(fuso).toLocalDate();
+        if (dia.isAfter(LocalDate.now(clock.withZone(fuso)).plusDays(DisponibilidadeService.DIAS_A_FRENTE))) {
+            throw new HorarioIndisponivelException();
+        }
+        var livres = disponibilidade.livres(candidatos, disponibilidade.duracao(pedido), pedido.remarcandoId(),
+                dia, dia.plusDays(1));
+        var atendimentosNoDia = agendamentos
+                .ocupacoes(dia.atStartOfDay(fuso).toInstant(), dia.plusDays(1).atStartOfDay(fuso).toInstant())
+                .stream().collect(Collectors.groupingBy(AgendamentoRepository.Ocupacao::profissionalId, Collectors.counting()));
+        return candidatos.stream()
+                .filter(p -> livres.get(p.getId()).contains(inicio))
+                .min(Comparator.comparingLong(p -> atendimentosNoDia.getOrDefault(p.getId(), 0L)))
+                .orElseThrow(HorarioIndisponivelException::new);
+    }
+
+    private Agendamento obter(long id) {
+        return agendamentos.buscarCompleto(id)
+                .orElseThrow(() -> new NaoEncontradoException("Agendamento não encontrado."));
+    }
+
+    /** O id vem do botão do WhatsApp: um cliente nunca mexe no horário de outro. */
+    private Agendamento doCliente(long id, long clienteId) {
+        var agendamento = obter(id);
+        if (agendamento.getCliente().getId() != clienteId) {
+            throw new NaoEncontradoException("Agendamento não encontrado.");
+        }
+        return agendamento;
+    }
+}
