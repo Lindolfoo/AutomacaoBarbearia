@@ -23,6 +23,8 @@ Os serviços, preços, profissionais e horário de funcionamento do ambiente loc
 
 Para recomeçar do zero: `docker compose down -v`.
 
+"Esqueci minha senha" não envia e-mail no ambiente local: o link aparece no terminal.
+
 ## Testes
 
 ```bash

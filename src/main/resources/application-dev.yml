@@ -6,6 +6,8 @@ springdoc:
     enabled: true
 
 app:
+  email:
+    somente-no-log: true # o link de nova senha aparece no terminal
   seguranca:
     jwt-segredo: ${JWT_SEGREDO:somente-para-desenvolvimento-local-0123456789}
     cookie-seguro: false

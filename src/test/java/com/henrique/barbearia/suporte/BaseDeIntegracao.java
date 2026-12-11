@@ -48,6 +48,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 @SpringBootTest(properties = {
         "app.agendador.ativo=false",
+        "app.url-publica=https://agenda.teste.local/",
+        "app.email.remetente=painel@teste.local",
+        "spring.mail.host=smtp.teste.local",
         "app.contato-privacidade=(11) 90000-1234",
         "app.seguranca.jwt-segredo=" + BaseDeIntegracao.JWT_SEGREDO,
         "app.whatsapp.provedor=falso",

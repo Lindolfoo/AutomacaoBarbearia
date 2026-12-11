@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Nova senha')}"></head>
+<body class="entrada">
+<header class="topo topo-interno"><span></span><form th:replace="~{fragmentos/layout :: tema}"></form></header>
+<main>
+    <h1>Crie uma senha nova</h1>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <form th:action="@{/nova-senha}" method="post" class="pilha">
+        <input type="hidden" name="token" th:value="${token}">
+        <label>Nova senha (mínimo de 8 caracteres) <input type="password" name="senha" autocomplete="new-password" minlength="8" required autofocus></label>
+        <button class="principal">Salvar senha</button>
+    </form>
+</main>
+</body>
+</html>

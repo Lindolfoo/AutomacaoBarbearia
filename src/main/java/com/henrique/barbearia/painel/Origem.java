@@ -7,7 +7,7 @@ import java.util.Set;
 /** Página em que a pessoa estava ao tocar num botão, para voltar a ela depois da ação. */
 final class Origem {
 
-    private static final Set<String> PUBLICAS = Set.of("/login", "/privacidade");
+    private static final Set<String> PUBLICAS = Set.of("/login", "/privacidade", "/esqueci-senha", "/nova-senha");
 
     private Origem() {
     }

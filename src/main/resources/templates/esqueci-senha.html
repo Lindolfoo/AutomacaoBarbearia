@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Esqueci minha senha')}"></head>
+<body class="entrada">
+<header class="topo topo-interno"><span></span><form th:replace="~{fragmentos/layout :: tema}"></form></header>
+<main>
+    <h1>Esqueci minha senha</h1>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <form th:action="@{/esqueci-senha}" method="post" class="pilha">
+        <p>Informe o e-mail que você usa para entrar. Enviaremos um link para criar uma senha nova.</p>
+        <label>E-mail <input type="email" name="email" autocomplete="username" required autofocus></label>
+        <button class="principal">Enviar link</button>
+    </form>
+    <p class="rodape"><a th:href="@{/login}">Voltar</a></p>
+</main>
+</body>
+</html>
