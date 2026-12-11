@@ -13,7 +13,7 @@
 <main>
     <div th:replace="~{fragmentos/layout :: avisos}"></div>
     <!-- Atualiza sozinho a cada minuto: o "Agora" muda com o relógio e os clientes marcam a qualquer hora. -->
-    <div id="dia" th:attr="hx-get=@{/painel(profissional=${escolhido})}" hx-trigger="every 60s" hx-select="#dia" hx-swap="outerHTML">
+    <div id="dia" th:attr="hx-get=@{/painel(profissional=${escolhido} ?: 0)}" hx-trigger="every 60s" hx-select="#dia" hx-swap="outerHTML">
         <dl class="numeros cartao-forte">
             <div><dd th:text="${resumo.agendados}"></dd><dt th:text="${resumo.agendados == 1} ? 'agendado' : 'agendados'"></dt></div>
             <div><dd th:text="${resumo.confirmados}"></dd><dt th:text="${resumo.confirmados == 1} ? 'confirmou' : 'confirmaram'"></dt></div>
@@ -21,7 +21,7 @@
         </dl>
 
         <nav class="chips" aria-label="Filtrar por profissional" th:if="${#lists.size(profissionais) > 1}">
-            <a th:href="@{/painel}" th:aria-current="${escolhido == null} ? 'true'">Todos</a>
+            <a th:href="@{/painel(profissional=0)}" th:aria-current="${escolhido == null} ? 'true'">Todos</a>
             <a th:each="p : ${profissionais}" th:href="@{/painel(profissional=${p.id})}" th:aria-current="${escolhido == p.id} ? 'true'" th:text="${p.nome}"></a>
         </nav>
 
