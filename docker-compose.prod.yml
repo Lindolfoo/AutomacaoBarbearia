@@ -1,0 +1,75 @@
+# Servidor: docker compose -f docker-compose.prod.yml up -d
+# Os valores vêm do arquivo .env (modelo em .env.example).
+name: barbearia
+
+services:
+  app:
+    image: ${IMAGEM:-ghcr.io/lindolfoo/automacaobarbearia:latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/barbearia
+      DB_USER: barbearia
+      DB_PASSWORD: ${DB_PASSWORD:?preencha no .env}
+      JWT_SEGREDO: ${JWT_SEGREDO:?preencha no .env}
+      META_TOKEN: ${META_TOKEN:?preencha no .env}
+      META_APP_SECRET: ${META_APP_SECRET:?preencha no .env}
+      META_TOKEN_VERIFICACAO: ${META_TOKEN_VERIFICACAO:?preencha no .env}
+      CADASTRO_EMAIL: ${CADASTRO_EMAIL:-}
+      CADASTRO_SENHA: ${CADASTRO_SENHA:-}
+      CADASTRO_NOME_DONO: ${CADASTRO_NOME_DONO:-Dono}
+      CADASTRO_BARBEARIA: ${CADASTRO_BARBEARIA:-}
+      CADASTRO_TELEFONE: ${CADASTRO_TELEFONE:-}
+      CADASTRO_ENDERECO: ${CADASTRO_ENDERECO:-}
+      CADASTRO_PHONE_NUMBER_ID: ${CADASTRO_PHONE_NUMBER_ID:-}
+      CADASTRO_LOGO: ${CADASTRO_LOGO:-}
+    mem_limit: 1g
+    stop_grace_period: 40s   # tempo para terminar de enviar as mensagens da fila
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: &logs
+      options: { max-size: 10m, max-file: "5" }
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: barbearia
+      POSTGRES_USER: barbearia
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?preencha no .env}
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barbearia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logs
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMINIO: ${DOMINIO:?preencha no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+    logging: *logs
+
+volumes:
+  dados:
+  caddy_dados:
+  caddy_config:

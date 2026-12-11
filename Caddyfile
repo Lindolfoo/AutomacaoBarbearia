@@ -1,0 +1,10 @@
+# HTTPS automático. O Caddy troca o X-Forwarded-For recebido pelo IP real de quem acessa.
+{$DOMINIO} {
+	encode gzip
+	# O webhook da Meta chega a 3 MB; mais que isso só serviria para esgotar a memória.
+	request_body {
+		max_size 4MB
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:8080
+}
