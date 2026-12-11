@@ -49,13 +49,12 @@ class NotificacoesDeAgendamento {
             if (!envio.janelaAberta(h.clienteId())) {
                 return; // marcado pelo dono, com o cliente na frente dele ou ao telefone
             }
-            envio.enviar(h.clienteId(), new Texto((evento.remarcado() ? "Horário alterado!" : "Horário marcado!")
-                    + "\n\n*" + h.servico() + "* com " + h.profissional()
-                    + "\n📅 " + Formatos.diaEHora(h.inicio(), barbearia.fuso())
-                    + "\n💈 " + barbearia.getNome()
-                    + "\n📍 " + barbearia.getEndereco()
-                    + "\n💰 " + Formatos.reais(h.preco())
-                    + "\n\nPara remarcar ou cancelar, envie *menu*."));
+            envio.enviar(h.clienteId(), new Texto("Pronto, " + h.cliente() + "! "
+                    + (evento.remarcado() ? "Mudei para: *" : "Marcado: *")
+                    + Formatos.quando(h.inicio(), barbearia.fuso()) + "*, " + h.servico() + " com " + h.profissional()
+                    + ", " + Formatos.reais(h.preco()) + ".\n\n" + barbearia.getNome() + "\n" + barbearia.getEndereco()
+                    + "\n\n" + (h.lembraremos() ? "Lembro você na véspera. " : "")
+                    + "Para remarcar ou cancelar, envie *menu*."));
             boolean nuncaPerguntou = clientes.findById(h.clienteId())
                     .map(Cliente::getConsentimentoMensagens).isEmpty();
             if (nuncaPerguntou) {
@@ -71,13 +70,13 @@ class NotificacoesDeAgendamento {
     @TransactionalEventListener
     void aoCancelar(AgendamentoCancelado evento) {
         avisar(evento.barbeariaId(), evento.agendamentoId(), (barbearia, h) -> {
-            String quando = Formatos.diaEHora(h.inicio(), barbearia.fuso());
+            String quando = Formatos.quando(h.inicio(), barbearia.fuso());
             if (evento.peloCliente()) {
                 envio.enviar(h.clienteId(), new Botoes("Seu horário de " + quando + " foi cancelado.",
                         Acoes.AGENDAR, Acoes.MEUS_HORARIOS));
                 return;
             }
-            String texto = "Olá, " + h.cliente() + ". Seu horário na " + barbearia.getNome() + " em " + quando
+            String texto = "Oi, " + h.cliente() + ". Seu horário na " + barbearia.getNome() + " de " + quando
                     + " foi cancelado pela barbearia. Desculpe o transtorno! Quer marcar outro horário?";
             envio.enviar(h.clienteId(), envio.janelaAberta(h.clienteId())
                     ? new Botoes(texto, Acoes.AGENDAR, Acoes.ATENDENTE)
@@ -88,7 +87,7 @@ class NotificacoesDeAgendamento {
 
     /** A barbearia mudou o horário: o cliente precisa saber mesmo que não escreva há dias. */
     private void avisarMudanca(Barbearia barbearia, AgendamentoView h) {
-        String quando = Formatos.diaEHora(h.inicio(), barbearia.fuso());
+        String quando = Formatos.quando(h.inicio(), barbearia.fuso());
         String texto = "Oi, " + h.cliente() + "! Seu horário na " + barbearia.getNome() + " mudou para " + quando
                 + ", com " + h.profissional() + ". Se não puder nesse horário, é só remarcar ou cancelar por aqui.";
         envio.enviar(h.clienteId(), envio.janelaAberta(h.clienteId())

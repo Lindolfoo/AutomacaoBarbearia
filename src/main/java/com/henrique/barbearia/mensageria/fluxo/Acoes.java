@@ -22,7 +22,7 @@ public final class Acoes {
     public static final String REMARCAR = "remarcar";
     public static final String CONSENTIMENTO = "consentimento";
 
-    public static final Opcao AGENDAR = new Opcao(MENU + ":agendar", "Agendar");
+    public static final Opcao AGENDAR = new Opcao(MENU + ":agendar", "Agendar horário");
     public static final Opcao MEUS_HORARIOS = new Opcao(MENU + ":meus", "Meus horários");
     public static final Opcao ATENDENTE = new Opcao(MENU + ":atendente", "Falar com atendente");
     public static final Opcao VOLTAR = new Opcao(MENU + ":inicio", "Voltar ao menu");

@@ -15,6 +15,7 @@ import com.henrique.barbearia.mensageria.envio.MensagemSaida.Opcao;
 import com.henrique.barbearia.mensageria.envio.MensagemSaida.Texto;
 import com.henrique.barbearia.shared.Formatos;
 import com.henrique.barbearia.shared.NaoEncontradoException;
+import java.time.Clock;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,7 @@ class AcoesGlobais {
     private final ConsultaAgendaService consulta;
     private final ClienteService clientes;
     private final ApplicationEventPublisher eventos;
+    private final Clock clock;
 
     boolean permitidaEmPausa(MensagemRecebida m) {
         return m.digitada()
@@ -134,7 +136,8 @@ class AcoesGlobais {
 
     private Passo confirmar(Atendimento a, Conversa conversa, AgendamentoView h) {
         agenda.confirmar(h.id(), a.cliente().getId());
-        return manterEtapa(conversa, new Texto("Presença confirmada! Até " + Formatos.diaEHora(h.inicio(), a.fuso()) + "."));
+        return manterEtapa(conversa, new Texto("Perfeito! Te esperamos "
+                + Formatos.quandoRelativo(h.inicio(), clock.instant(), a.fuso()) + "."));
     }
 
     /** A resposta ao cliente sai pelo evento AgendamentoCancelado. */

@@ -238,7 +238,7 @@ class PainelTest extends BaseDeIntegracao {
         caio.digita("oi");
         String conversa = "/painel/conversas/"
                 + jdbc.queryForObject("SELECT id FROM conversa WHERE barbearia_id = ?", Long.class, loja.id());
-        assertThat(navegador.abrir(conversa).getContentAsString()).contains("Caio", "oi", "Como posso ajudar?");
+        assertThat(navegador.abrir(conversa).getContentAsString()).contains("Caio", "oi", "O que você quer fazer?");
 
         navegador.enviar(conversa + "/responder", "texto", "Oi, aqui é o dono");
         assertThat(caio.recebidas().getLast().resumo()).isEqualTo("Oi, aqui é o dono");

@@ -65,6 +65,7 @@ necessariamente na ordem de chegada.
 - Texto livre só até 24 h após a última mensagem do cliente; fora disso, template aprovado.
 - Envio acontece **depois** do commit, nunca dentro da transação do agendamento.
 - Limites: 3 botões (20 caracteres), 10 linhas por lista (título 24, descrição 72).
+- Texto de modelo da Meta não começa nem termina com variável. Ao mudar um modelo no código, mude `docs/whatsapp.md`.
 - Reativação só com `consentimento_mensagens = true`, e sempre com a opção PARAR.
 
 **Segurança**
