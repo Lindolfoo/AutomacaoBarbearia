@@ -46,7 +46,7 @@ class AcessoDoProfissionalTest extends BaseDeIntegracao {
     }
 
     @Test
-    void trocarASenhaRemoverOAcessoOuDesativarDerrubaASessao() throws Exception {
+    void trocarASenhaOuRemoverOAcessoDerrubaASessao() throws Exception {
         dono.enviar(ana + "/acesso", "email", email, "senha", "tesoura-1");
         var barbeiro = novoNavegador().entrar(email, "tesoura-1");
         relogio.avancar(Duration.ofMinutes(1));
@@ -62,13 +62,17 @@ class AcessoDoProfissionalTest extends BaseDeIntegracao {
         assertThat(barbeiro.abrir("/painel").getStatus()).isEqualTo(200);
         dono.enviar(ana + "/acesso/remover");
         assertThat(barbeiro.abrir("/painel").getRedirectedUrl()).isEqualTo("/login");
+    }
 
-        dono.enviar(ana + "/acesso", "email", email, "senha", "tesoura-3");
-        barbeiro.entrar(email, "tesoura-3");
+    @Test
+    void desativarOProfissionalTiraOAcesso() throws Exception {
+        dono.enviar(ana + "/acesso", "email", email, "senha", "tesoura-1");
+        var barbeiro = novoNavegador().entrar(email, "tesoura-1");
         assertThat(barbeiro.abrir("/painel").getStatus()).isEqualTo(200);
+        dono.abrir(ana);
         dono.enviar(ana, "nome", "Ana"); // sem "ativo" = desativa
         assertThat(barbeiro.abrir("/painel").getRedirectedUrl()).isEqualTo("/login");
-        dono.abrir(ana);
+        assertThat(dono.texto(ana)).contains("Reative o profissional para criar um acesso.");
         dono.enviar(ana + "/acesso", "email", email, "senha", "tesoura-4");
         assertThat(dono.texto(ana)).contains("Reative o profissional antes");
     }
