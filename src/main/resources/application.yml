@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: barbearia
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/barbearia}
+    username: ${DB_USER:barbearia}
+    password: ${DB_PASSWORD:barbearia}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    format: # os campos de data e hora do HTML só aceitam ISO, seja qual for o idioma do navegador
+      date: iso
+      time: iso
+      date-time: iso
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  shutdown: graceful
+  servlet:
+    session: # usada só para o aviso exibido depois de salvar um formulário
+      timeout: 10m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${app.seguranca.cookie-seguro}
+  # Atrás do Caddy: usa o IP real do cliente (X-Forwarded-For) no limite de requisições.
+  forward-headers-strategy: native
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ATIVO:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ATIVO:false}
+
+app:
+  fuso-horario: America/Sao_Paulo
+  seguranca:
+    # Sem valor padrão de propósito: a aplicação não sobe sem um segredo próprio.
+    jwt-segredo: ${JWT_SEGREDO}
+    jwt-validade: 2h
+    cookie-seguro: true
+    limite-login-por-minuto: 10
+    limite-webhook-por-minuto: 600
+  whatsapp:
+    provedor: cloud            # cloud | simulado (simulado só funciona no perfil dev)
+    url-base: https://graph.facebook.com
+    versao-api: ${META_VERSAO_API:v26.0}
+    token: ${META_TOKEN}
+    app-secret: ${META_APP_SECRET}
+    token-verificacao: ${META_TOKEN_VERIFICACAO}
+    idioma-templates: pt_BR
+    tentativas: 3
+    espera-entre-tentativas: 500ms
+  agendador:
+    ativo: true
+  cadastro-inicial:
+    email: ${CADASTRO_EMAIL:}
+    senha: ${CADASTRO_SENHA:}
+    nome-dono: ${CADASTRO_NOME_DONO:Dono}
+    barbearia: ${CADASTRO_BARBEARIA:}
+    telefone: ${CADASTRO_TELEFONE:}
+    endereco: ${CADASTRO_ENDERECO:}
+    phone-number-id: ${CADASTRO_PHONE_NUMBER_ID:}
+    logo: ${CADASTRO_LOGO:}

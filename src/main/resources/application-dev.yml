@@ -1,0 +1,31 @@
+# Ambiente local: banco do docker-compose.yml e WhatsApp simulado em /dev/simulador.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+app:
+  seguranca:
+    jwt-segredo: ${JWT_SEGREDO:somente-para-desenvolvimento-local-0123456789}
+    cookie-seguro: false
+  whatsapp:
+    provedor: ${WHATSAPP_PROVEDOR:simulado}
+    token: ${META_TOKEN:nao-configurado}
+    app-secret: ${META_APP_SECRET:segredo-local}
+    token-verificacao: ${META_TOKEN_VERIFICACAO:verificacao-local}
+  cadastro-inicial:
+    email: dono@corteblack.local
+    senha: corteblack
+    nome-dono: Dono
+    barbearia: Corte Black Barbearia
+    telefone: "5511919904130"
+    endereco: Rodovia Mário Covas, ao lado do Marquinhos Lava Rápido
+    phone-number-id: "000000000000001"
+    logo: /img/corte-black.jpg
+    # Serviços, preços, duração e profissionais são EXEMPLOS: ajuste no painel.
+    profissionais: [Barbeiro 1, Barbeiro 2]
+    servicos:
+      - { nome: Corte, duracao-min: 30, preco: 35.00 }
+      - { nome: Barba, duracao-min: 30, preco: 25.00 }
+      - { nome: Corte + Barba, duracao-min: 60, preco: 55.00 }
