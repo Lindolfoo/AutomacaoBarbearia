@@ -10,6 +10,7 @@ import com.henrique.barbearia.shared.ConfiguracaoGeral;
 import java.util.function.LongConsumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
@@ -40,7 +41,7 @@ public class ProcessadorMensagens {
     public void processar(MensagemRecebida mensagem) {
         naBarbeariaDo(mensagem.phoneNumberId(), barbeariaId -> {
             try {
-                var resposta = atendimento.atender(mensagem);
+                var resposta = atender(mensagem);
                 resposta.mensagens().forEach(m -> envio.enviar(resposta.clienteId(), m));
             } catch (EnvioFalhouException e) {
                 log.error("Barbearia {}: resposta não enviada. {}", barbeariaId, e.getMessage());
@@ -48,6 +49,15 @@ public class ProcessadorMensagens {
                 log.error("Barbearia {}: falha ao tratar a mensagem {}", barbeariaId, mensagem.whatsappMessageId(), e);
             }
         });
+    }
+
+    /** O painel pode mudar o mesmo horário neste instante. Nada foi gravado nem enviado, então é seguro repetir. */
+    private AtendimentoService.Resposta atender(MensagemRecebida mensagem) {
+        try {
+            return atendimento.atender(mensagem);
+        } catch (OptimisticLockingFailureException e) {
+            return atendimento.atender(mensagem);
+        }
     }
 
     private void naBarbeariaDo(String phoneNumberId, LongConsumer acao) {
