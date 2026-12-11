@@ -36,7 +36,7 @@ class AvisoAoDono {
             try {
                 provedor.enviar(new Destino(barbearia.getWhatsappPhoneNumberId(), barbearia.getTelefoneAvisos(), null),
                         new Template(TEMPLATE, List.of(evento.cliente(), barbearia.getNome()), List.of(),
-                                evento.cliente() + " pediu para falar com um atendente da " + barbearia.getNome()
+                                "Cliente esperando: " + evento.cliente() + " pediu para falar com um atendente da " + barbearia.getNome()
                                         + ". Responda pelo painel, em Conversas."));
             } catch (EnvioFalhouException e) {
                 log.error("Barbearia {}: aviso de atendimento não enviado. {}", barbearia.getId(), e.getMessage());

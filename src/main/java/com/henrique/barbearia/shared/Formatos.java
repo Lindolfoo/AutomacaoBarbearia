@@ -13,6 +13,7 @@ public final class Formatos {
 
     private static final Locale BRASIL = Locale.of("pt", "BR");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm", BRASIL);
+    private static final DateTimeFormatter DIA_DA_SEMANA = DateTimeFormatter.ofPattern("EEEE, dd/MM", BRASIL);
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("EEE, dd/MM", BRASIL);
 
     private static final DateTimeFormatter DIA_POR_EXTENSO = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", BRASIL);
@@ -37,6 +38,21 @@ public final class Formatos {
     /** Ex.: "qui, 12/11 às 14:30". */
     public static String diaEHora(Instant instante, ZoneId fuso) {
         return dia(instante.atZone(fuso).toLocalDate()) + " às " + hora(instante, fuso);
+    }
+
+    /** Ex.: "sexta, 11/12, às 15:45". Para frases; em listas, use {@link #diaEHora}. */
+    public static String quando(Instant instante, ZoneId fuso) {
+        return DIA_DA_SEMANA.format(instante.atZone(fuso)).replace("-feira", "") + ", às " + hora(instante, fuso);
+    }
+
+    /** Ex.: "hoje às 15:45", "amanhã às 15:45" ou, mais longe, "sexta, 11/12, às 15:45". */
+    public static String quandoRelativo(Instant instante, Instant agora, ZoneId fuso) {
+        var dia = instante.atZone(fuso).toLocalDate();
+        var hoje = agora.atZone(fuso).toLocalDate();
+        if (dia.equals(hoje)) {
+            return "hoje às " + hora(instante, fuso);
+        }
+        return dia.equals(hoje.plusDays(1)) ? "amanhã às " + hora(instante, fuso) : quando(instante, fuso);
     }
 
     /** Ex.: "quinta, 10 de dezembro". */

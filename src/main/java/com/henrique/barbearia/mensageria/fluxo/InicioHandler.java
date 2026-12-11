@@ -16,8 +16,8 @@ class InicioHandler implements EtapaHandler {
 
     @Override
     public Passo apresentar(Atendimento a, ContextoConversa contexto) {
-        return Passo.menu("Olá, " + a.cliente().getNome() + "! Aqui é a *" + a.barbearia().getNome()
-                + "*. Como posso ajudar?");
+        return Passo.menu("Oi, " + a.cliente().getNome() + "! Aqui é a *" + a.barbearia().getNome()
+                + "*. O que você quer fazer?");
     }
 
     @Override

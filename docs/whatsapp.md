@@ -30,21 +30,22 @@ Antes de mexer no número real da barbearia, faça tudo com o **número de teste
 
 Crie em *Gerenciador do WhatsApp > Modelos de mensagem*, idioma **Português (BR)**. O nome, a ordem das
 variáveis e a ordem dos botões precisam ser exatamente estes, porque o código depende deles.
+A data e hora chegam assim: `sexta, 11/12, às 15:45`.
 
 ### `lembrete_agendamento` (Utilidade)
 
-> Olá, {{1}}! Lembrete do seu horário na {{2}}: {{3}}, {{4}} com {{5}}. Podemos contar com você?
+> Oi, {{1}}! Lembrete do seu horário na {{2}}: {{3}}. {{4}} com {{5}}. Você confirma?
 
 Variáveis: cliente, barbearia, data e hora, serviço, profissional. Vai também para o cliente que o dono encaixou
 pelo painel com telefone; se ele nunca escreveu, este é o primeiro contato.
-Botões de resposta rápida: `Confirmo`, `Cancelar`, `Remarcar`.
+Botões de resposta rápida: `Confirmo`, `Remarcar`, `Cancelar`.
 
 ### `agendamento_cancelado` (Utilidade)
 
-> Olá, {{1}}. Seu horário na {{2}} em {{3}} foi cancelado pela barbearia. Desculpe o transtorno! Quer marcar outro horário?
+> Oi, {{1}}. Seu horário na {{2}} de {{3}} foi cancelado pela barbearia. Desculpe o transtorno! Quer marcar outro horário?
 
 Variáveis: cliente, barbearia, data e hora.
-Botão de resposta rápida: `Agendar`.
+Botão de resposta rápida: `Agendar horário`.
 
 Usado quando o dono cancela pelo painel e o cliente não escreve há mais de 24 h.
 
@@ -59,16 +60,16 @@ Usado quando o dono remarca pelo painel e o cliente não escreve há mais de 24 
 
 ### `cliente_aguardando` (Utilidade)
 
-> {{1}} pediu para falar com um atendente da {{2}}. Responda pelo painel, em Conversas.
+> Cliente esperando: {{1}} pediu para falar com um atendente da {{2}}. Responda pelo painel, em Conversas.
 
 Variáveis: cliente, barbearia. Sem botões. Enviado ao WhatsApp do dono, se ele preencher o número em *Ajustes*.
 
 ### `convite_retorno` (Marketing)
 
-> Olá, {{1}}! Faz um tempo que você não aparece na {{2}}. Que tal marcar um horário? Para não receber mais convites, toque em PARAR.
+> Oi, {{1}}! Faz um tempo desde o seu último corte na {{2}}. Quer marcar um horário? Para não receber mais convites, toque em PARAR.
 
 Variáveis: cliente, barbearia.
-Botões de resposta rápida: `Agendar`, `PARAR`.
+Botões de resposta rápida: `Agendar horário`, `PARAR`.
 
 ## 4. Testar com a Meta na sua máquina
 

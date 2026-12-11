@@ -32,7 +32,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 /** O robô visto pelo cliente. Os limites da Meta (10 linhas, 3 botões) são conferidos pela classe base em todo envio. */
 class ConversaTest extends BaseDeIntegracao {
 
-    private static final String MENU = "Como posso ajudar?";
+    private static final String MENU = "O que você quer fazer?";
 
     @Autowired CatalogoService catalogo;
     @Autowired ConversaService conversas;
@@ -49,9 +49,9 @@ class ConversaTest extends BaseDeIntegracao {
 
     @Test
     void agendaDoMenuAteAConfirmacao() {
-        assertThat(texto(caio.digita("oi"))).contains("Olá, Caio!", loja.nome());
-        assertThat(caio.titulosNaTela()).containsExactly("Agendar", "Meus horários", "Falar com atendente");
-        caio.toca("Agendar");
+        assertThat(texto(caio.digita("oi"))).contains("Oi, Caio!", loja.nome());
+        assertThat(caio.titulosNaTela()).containsExactly("Agendar horário", "Meus horários", "Falar com atendente");
+        caio.toca("Agendar horário");
         assertThat(caio.opcoesNaTela()).extracting(Opcao::titulo).containsExactly("Corte", "Barba");
         assertThat(caio.opcoesNaTela().getFirst().descricao()).contains("30 min", "35,00");
         caio.toca("Corte");
@@ -70,14 +70,15 @@ class ConversaTest extends BaseDeIntegracao {
         assertThat(estado()).isEqualTo("AGENDADO");
         assertThat(respostas).hasSize(2);
         assertThat(respostas.getFirst().resumo())
-                .contains("Horário marcado", "Corte", "Ana", "ter, 03/03 às 09:30", loja.nome(), "35,00");
+                .contains("Pronto, Caio! Marcado: *terça, 03/03, às 09:30*, Corte com Ana, R$ 35,00.", loja.nome(),
+                        "Lembro você na véspera.");
 
         // Só pergunta do consentimento na primeira vez.
         caio.toca("Pode sim");
         assertThat(consentimento()).isTrue();
         caio.digita("oi");
-        caio.toca("Agendar", "Corte", "Ana", "ter, 03/03");
-        assertThat(caio.toca("10:00")).singleElement().asString().contains("Horário marcado");
+        caio.toca("Agendar horário", "Corte", "Ana", "ter, 03/03");
+        assertThat(caio.toca("10:00")).singleElement().asString().contains("Marcado:");
     }
 
     @Test
@@ -180,7 +181,7 @@ class ConversaTest extends BaseDeIntegracao {
         assertThat(consentimento()).isTrue();
         assertThat(texto(caio.digita("Parar"))).contains("não vai mais receber");
         assertThat(consentimento()).isFalse();
-        assertThat(texto(caio.tocaNoId("confirmar:" + id))).contains("Presença confirmada");
+        assertThat(texto(caio.tocaNoId("confirmar:" + id))).contains("Perfeito! Te esperamos quarta, 04/03, às 10:00.");
         assertThat(texto(caio.tocaNoId("cancelar:" + id))).contains("foi cancelado");
         assertThat(agendamento(loja, id).status()).isEqualTo(StatusAgendamento.CANCELADO);
 
@@ -189,7 +190,7 @@ class ConversaTest extends BaseDeIntegracao {
     }
 
     @ParameterizedTest
-    @CsvSource({"digita, Menu, Como posso ajudar?", "toca, menu:agendar, Qual serviço", "toca, menu:meus, Estes são os seus horários",
+    @CsvSource({"digita, Menu, O que você quer fazer?", "toca, menu:agendar, Qual serviço", "toca, menu:meus, Estes são os seus horários",
             "toca, remarcar:, Para qual dia você quer mudar?", "toca, agendamento:, qua"})
     void quemEscolheORoboDeNovoSaiDaPausa(String como, String oque, String resposta) {
         caio.digita("atendente");
@@ -212,7 +213,7 @@ class ConversaTest extends BaseDeIntegracao {
 
         caio.toca("ter, 03/03", "09:00");
         assertThat(unicoAgendamento().inicio()).isEqualTo(marco(3, 9, 0));
-        assertThat(caio.recebidas().getLast().resumo()).as("não pergunta de novo").contains("Horário marcado");
+        assertThat(caio.recebidas().getLast().resumo()).as("não pergunta de novo").contains("Marcado:");
     }
 
     @Test
@@ -241,7 +242,7 @@ class ConversaTest extends BaseDeIntegracao {
 
         caio.digita("menu");
         caio.toca("Meus horários", "ter, 03/03 às 09:00", "Remarcar", "qua, 04/03");
-        assertThat(texto(caio.toca("10:00"))).contains("Horário alterado", "qua, 04/03 às 10:00");
+        assertThat(texto(caio.toca("10:00"))).contains("Mudei para: *quarta, 04/03, às 10:00*");
 
         assertThat(unicoAgendamento().id()).isEqualTo(id);
         assertThat(unicoAgendamento().inicio()).isEqualTo(marco(4, 10, 0));
@@ -257,7 +258,7 @@ class ConversaTest extends BaseDeIntegracao {
 
         caio.digita("menu");
         caio.toca("Meus horários", "ter, 03/03 às 10:00");
-        assertThat(texto(caio.toca("Cancelar"))).contains("ter, 03/03 às 10:00", "cancelado");
+        assertThat(texto(caio.toca("Cancelar"))).contains("terça, 03/03, às 10:00", "cancelado");
         assertThat(agendamento(loja, id).status()).isEqualTo(StatusAgendamento.CANCELADO);
 
         // Tocar de novo no mesmo botão antigo.
@@ -336,7 +337,7 @@ class ConversaTest extends BaseDeIntegracao {
         String tercaAsNove = caio.opcoesNaTela().getFirst().id();
         caio.toca("Escolher outro dia", "qui, 05/03");
 
-        assertThat(texto(caio.tocaNoId(tercaAsNove))).contains("ter, 03/03 às 09:00");
+        assertThat(texto(caio.tocaNoId(tercaAsNove))).contains("terça, 03/03, às 09:00");
         assertThat(unicoAgendamento().inicio()).isEqualTo(marco(3, 9, 0));
     }
 
@@ -349,7 +350,7 @@ class ConversaTest extends BaseDeIntegracao {
         assertThat(texto(caio.tocaNoId("remarcar:" + id))).contains("não tem horário livre", "Com quem você prefere?");
         assertThat(caio.titulosNaTela()).containsExactly("Qualquer um", "Beto");
         caio.toca("Beto", "qua, 04/03");
-        assertThat(texto(caio.toca("09:00"))).contains("Horário alterado");
+        assertThat(texto(caio.toca("09:00"))).contains("Mudei para");
         assertThat(unicoAgendamento().id()).as("move o mesmo horário, não cria outro").isEqualTo(id);
         assertThat(unicoAgendamento().profissional()).isEqualTo("Beto");
     }
@@ -410,7 +411,7 @@ class ConversaTest extends BaseDeIntegracao {
             }
             executarEm(loja, () -> agenda.agendar(clienteId(), loja.corte(), loja.ana(), marco(3, 10, 0)));
             await().atMost(Duration.ofSeconds(5))
-                    .untilAsserted(() -> assertThat(texto(caio.recebidas())).contains("Horário marcado"));
+                    .untilAsserted(() -> assertThat(texto(caio.recebidas())).contains("Marcado:"));
         } finally {
             liberar.countDown();
         }
@@ -456,14 +457,14 @@ class ConversaTest extends BaseDeIntegracao {
         aguardarProcessamento();
         assertThat(caio.recebidas().getLast()).isInstanceOfSatisfying(Template.class, t -> {
             assertThat(t.nome()).isEqualTo("agendamento_cancelado");
-            assertThat(t.parametros()).containsExactly("Caio", loja.nome(), "qui, 05/03 às 11:00");
+            assertThat(t.parametros()).containsExactly("Caio", loja.nome(), "quinta, 05/03, às 11:00");
         });
     }
 
     /** Leva a conversa até a etapa, escolhendo corte com a Ana na terça. */
     private void irAte(String etapa) {
         caio.digita("oi");
-        var toques = List.of("Agendar", "Corte", "Ana", "ter, 03/03");
+        var toques = List.of("Agendar horário", "Corte", "Ana", "ter, 03/03");
         for (int i = 0; i < toques.size() && !estado().equals(etapa); i++) {
             caio.toca(toques.get(i));
         }

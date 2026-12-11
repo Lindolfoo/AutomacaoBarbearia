@@ -46,13 +46,13 @@ class RemarcarTest extends BaseDeIntegracao {
         assertThat(agendamento(loja, id).inicio()).isEqualTo(marco(5, 18, 40));
         assertThat(agendamento(loja, id).status()).as("precisa confirmar de novo").isEqualTo(StatusAgendamento.AGENDADO);
         assertThat(caio.recebidas().getLast()).isInstanceOf(Botoes.class);
-        assertThat(caio.recebidas().getLast().resumo()).contains("mudou para qui, 05/03 às 18:40, com Beto");
+        assertThat(caio.recebidas().getLast().resumo()).contains("mudou para quinta, 05/03, às 18:40, com Beto");
         assertThat(navegador.texto("/painel/resumo")).as("não foi o cliente que avisou").contains("Nenhum horário foi cancelado ou remarcado pelos clientes");
 
         relogio.irPara(LocalDateTime.of(2026, 3, 4, 18, 45));
         executarEm(loja, lembretes::enviarPendentes);
         assertThat(caio.recebidas().getLast()).isInstanceOfSatisfying(Template.class,
-                t -> assertThat(t.parametros()).contains("qui, 05/03 às 18:40"));
+                t -> assertThat(t.parametros()).contains("quinta, 05/03, às 18:40"));
     }
 
     @Test
@@ -64,7 +64,7 @@ class RemarcarTest extends BaseDeIntegracao {
         assertThat(provedor.enviadasPela(loja)).singleElement().extracting(e -> e.mensagem())
                 .isInstanceOfSatisfying(Template.class, t -> {
                     assertThat(t.nome()).isEqualTo("agendamento_alterado");
-                    assertThat(t.parametros()).containsExactly("Davi", loja.nome(), "qua, 04/03 às 10:10", "Ana");
+                    assertThat(t.parametros()).containsExactly("Davi", loja.nome(), "quarta, 04/03, às 10:10", "Ana");
                 });
     }
 

@@ -46,8 +46,8 @@ class JobsTest extends BaseDeIntegracao {
         aoMesmoTempo(() -> jobs.lembrar());
         jobs.lembrar();
         assertThat(templates("lembrete_agendamento")).singleElement().satisfies(t -> {
-            assertThat(t.parametros()).containsExactly("Caio", loja.nome(), "qua, 04/03 às 10:00", "Corte", "Ana");
-            assertThat(t.botoes()).extracting(Opcao::id).containsExactly("confirmar:" + id, "cancelar:" + id, "remarcar:" + id);
+            assertThat(t.parametros()).containsExactly("Caio", loja.nome(), "quarta, 04/03, às 10:00", "Corte", "Ana");
+            assertThat(t.botoes()).extracting(Opcao::id).containsExactly("confirmar:" + id, "remarcar:" + id, "cancelar:" + id);
         });
 
         // Remarcado para longe, o novo horário merece outro lembrete.
@@ -70,7 +70,7 @@ class JobsTest extends BaseDeIntegracao {
         irPara(3, 8, 0);
         jobs.lembrar();
         assertThat(templates("lembrete_agendamento")).extracting(t -> t.parametros().get(2))
-                .containsExactly("ter, 03/03 às 11:00");
+                .containsExactly("terça, 03/03, às 11:00");
         irPara(3, 12, 0);
         jobs.lembrar();
         assertThat(templates("lembrete_agendamento")).hasSize(1);
@@ -100,7 +100,7 @@ class JobsTest extends BaseDeIntegracao {
         irPara(5, 10, 0);
         jobs.lembrar();
 
-        assertThat(texto(caio.toca("Confirmo"))).contains("Presença confirmada");
+        assertThat(texto(caio.toca("Confirmo"))).contains("Te esperamos amanhã às");
         assertThat(agendamento(loja, id).status()).isEqualTo(StatusAgendamento.CONFIRMADO);
     }
 
@@ -118,7 +118,7 @@ class JobsTest extends BaseDeIntegracao {
         jobs.reativar();
         assertThat(templates("convite_retorno")).singleElement().satisfies(t -> {
             assertThat(t.parametros()).containsExactly("Caio", loja.nome());
-            assertThat(t.botoes()).extracting(Opcao::titulo).containsExactly("Agendar", "PARAR");
+            assertThat(t.botoes()).extracting(Opcao::titulo).containsExactly("Agendar horário", "PARAR");
         });
 
         relogio.avancar(Duration.ofDays(29));
@@ -183,7 +183,7 @@ class JobsTest extends BaseDeIntegracao {
 
         relogio.avancar(Duration.ofHours(12).plusMinutes(1));
         jobs.retomarConversas();
-        assertThat(texto(caio.digita("oi"))).contains("Como posso ajudar?");
+        assertThat(texto(caio.digita("oi"))).contains("O que você quer fazer?");
     }
 
     /** Atendimento concluído na segunda, 2 de março, às 10h. */

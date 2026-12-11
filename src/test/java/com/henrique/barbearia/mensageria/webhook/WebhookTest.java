@@ -69,7 +69,7 @@ class WebhookTest extends BaseDeIntegracao {
                 """.formatted(id)));
 
         assertThat(agendamento(loja, id).status()).isEqualTo(StatusAgendamento.CONFIRMADO);
-        assertThat(respostas().getLast().resumo()).contains("Presença confirmada");
+        assertThat(respostas().getLast().resumo()).contains("Te esperamos amanhã às");
     }
 
     @Test
@@ -158,9 +158,9 @@ class WebhookTest extends BaseDeIntegracao {
                               {"id":"%s","from":"%2$s","type":"text","text":{"body":"oi"}}]}}]}]}
                 """.formatted(loja.numero(), telefone, outro, idNaMeta, novoId(), novoId(), novoId()));
 
-        assertThat(provedor.recebidasPor(loja, telefone).getFirst().resumo()).contains("Olá, Caio!");
-        assertThat(provedor.recebidasPor(loja, outro).getFirst().resumo()).contains("Olá, Davi!");
-        assertThat(provedor.recebidasPor(loja, idNaMeta).getFirst().resumo()).contains("Olá, Enzo!");
+        assertThat(provedor.recebidasPor(loja, telefone).getFirst().resumo()).contains("Oi, Caio!");
+        assertThat(provedor.recebidasPor(loja, outro).getFirst().resumo()).contains("Oi, Davi!");
+        assertThat(provedor.recebidasPor(loja, idNaMeta).getFirst().resumo()).contains("Oi, Enzo!");
     }
 
     @Test

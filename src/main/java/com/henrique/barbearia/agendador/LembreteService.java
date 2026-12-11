@@ -68,13 +68,13 @@ public class LembreteService {
     private void enviar(long id) {
         var h = consulta.buscar(id).orElseThrow();
         var barbearia = barbearias.atual();
-        String quando = Formatos.diaEHora(h.inicio(), barbearia.fuso());
+        String quando = Formatos.quando(h.inicio(), barbearia.fuso());
         envio.enviar(h.clienteId(), new Template(TEMPLATE,
                 List.of(h.cliente(), barbearia.getNome(), quando, h.servico(), h.profissional()),
                 List.of(Acoes.com(Acoes.CONFIRMAR, id, "Confirmo"),
-                        Acoes.com(Acoes.CANCELAR, id, "Cancelar"),
-                        Acoes.com(Acoes.REMARCAR, id, "Remarcar")),
-                "Olá, " + h.cliente() + "! Lembrete do seu horário na " + barbearia.getNome() + ": " + quando + ", "
-                        + h.servico() + " com " + h.profissional() + ". Podemos contar com você?"));
+                        Acoes.com(Acoes.REMARCAR, id, "Remarcar"),
+                        Acoes.com(Acoes.CANCELAR, id, "Cancelar")),
+                "Oi, " + h.cliente() + "! Lembrete do seu horário na " + barbearia.getNome() + ": " + quando + ". "
+                        + h.servico() + " com " + h.profissional() + ". Você confirma?"));
     }
 }

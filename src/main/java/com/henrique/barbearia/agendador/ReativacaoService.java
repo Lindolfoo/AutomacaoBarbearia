@@ -95,8 +95,8 @@ public class ReativacaoService {
     private void enviarConvite(Barbearia barbearia, long clienteId, String nome) {
         envio.enviar(clienteId, new Template(TEMPLATE, List.of(nome, barbearia.getNome()),
                 List.of(Acoes.AGENDAR, Acoes.PARAR_CONVITES),
-                "Olá, " + nome + "! Faz um tempo que você não aparece na " + barbearia.getNome()
-                        + ". Que tal marcar um horário? Para não receber mais convites, toque em PARAR."));
+                "Oi, " + nome + "! Faz um tempo desde o seu último corte na " + barbearia.getNome()
+                        + ". Quer marcar um horário? Para não receber mais convites, toque em PARAR."));
     }
 
     private void convidar(Barbearia barbearia, long clienteId) {
