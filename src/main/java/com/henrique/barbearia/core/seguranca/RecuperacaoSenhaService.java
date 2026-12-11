@@ -93,7 +93,8 @@ public class RecuperacaoSenhaService {
                     + "\n\nSe não foi você, ignore este e-mail. Sua senha continua a mesma.\n");
         } catch (MailException e) {
             pedidosRecentes.invalidate(usuario.getId());
-            log.error("E-mail de nova senha do usuário {} não enviado", usuario.getId(), e);
+            // Sem a mensagem do erro: ela costuma trazer o endereço.
+            log.error("E-mail de nova senha do usuário {} não enviado: {}", usuario.getId(), e.getClass().getSimpleName());
         }
     }
 
