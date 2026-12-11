@@ -23,10 +23,15 @@ public class EventoAgenda extends EntidadeDoTenant {
     private Instant ocorridoEm;
     /** Início do atendimento quando isto aconteceu. */
     private Instant horario;
+    private long profissionalId;
+    /** Quem perdeu o horário numa remarcação; nulo se não trocou de profissional. */
+    private Long profissionalAnteriorId;
 
-    EventoAgenda(Agendamento agendamento, Tipo tipo, Instant ocorridoEm) {
+    EventoAgenda(Agendamento agendamento, Tipo tipo, Long profissionalAnteriorId, Instant ocorridoEm) {
         this.agendamentoId = agendamento.getId();
         this.horario = agendamento.getInicio();
+        this.profissionalId = agendamento.getProfissional().getId();
+        this.profissionalAnteriorId = profissionalAnteriorId;
         this.tipo = tipo;
         this.ocorridoEm = ocorridoEm;
     }

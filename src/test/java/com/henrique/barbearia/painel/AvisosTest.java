@@ -2,6 +2,7 @@ package com.henrique.barbearia.painel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.henrique.barbearia.agenda.AvisosService;
 import com.henrique.barbearia.mensageria.envio.MensagemSaida;
 import com.henrique.barbearia.mensageria.envio.MensagemSaida.Template;
 import com.henrique.barbearia.suporte.BaseDeIntegracao;
@@ -10,6 +11,7 @@ import com.henrique.barbearia.suporte.Navegador;
 import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /** O sino do painel e o aviso opcional no WhatsApp do dono. */
 class AvisosTest extends BaseDeIntegracao {
@@ -17,6 +19,7 @@ class AvisosTest extends BaseDeIntegracao {
     private static final String PONTO = "class=\"ponto\"";
     private static final String TELEFONE_DO_DONO = "5511919904130";
 
+    @Autowired AvisosService avisos;
     private Loja loja;
     private Navegador dono;
 
@@ -69,6 +72,20 @@ class AvisosTest extends BaseDeIntegracao {
         assertThat(ana.abrir("/painel").getContentAsString()).doesNotContain(PONTO);
         assertThat(dono.abrir("/painel").getContentAsString()).contains("Avisos: 2 da agenda");
         assertThat(novoNavegador().entrar(criarLoja().dono().getEmail(), SENHA).texto("/painel/avisos")).doesNotContain("Caio", "Davi");
+    }
+
+    @Test
+    void quemPerdeOHorarioNaRemarcacaoTambemFicaSabendoEOAvisoAntigoNaoMuda() throws Exception {
+        relogio.avancar(Duration.ofMinutes(1));
+        long caio = criarCliente(loja, "Caio");
+        long id = agendar(loja, caio, loja.corte(), loja.ana(), marco(4, 10, 0)).id();
+        executarEm(loja, () -> agenda.remarcar(id, caio, loja.beto(), marco(5, 9, 0)));
+
+        assertThat(dono.texto("/painel/avisos")).containsSubsequence("Caio mudou para qui, 05/03 às 09:00", "Corte com Beto",
+                "Caio marcou qua, 04/03 às 10:00", "Corte com Ana");
+        assertThat(em(loja, () -> avisos.recentes(loja.ana()))).extracting(a -> a.tipo().name())
+                .containsExactly("REMARCADO", "MARCADO_PELO_CLIENTE");
+        assertThat(em(loja, () -> avisos.recentes(loja.beto()))).extracting(a -> a.tipo().name()).containsExactly("REMARCADO");
     }
 
     @Test
