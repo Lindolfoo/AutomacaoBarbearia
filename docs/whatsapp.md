@@ -64,6 +64,13 @@ Usado quando o dono remarca pelo painel e o cliente não escreve há mais de 24 
 
 Variáveis: cliente, barbearia. Sem botões. Enviado ao WhatsApp do dono, se ele preencher o número em *Ajustes*.
 
+### `aviso_agenda` (Utilidade)
+
+> Agenda da {{1}}: {{2}} {{3}} o horário de {{4}}. Serviço: {{5}}, com {{6}}.
+
+Variáveis: barbearia, cliente, `marcou`, `mudou para` ou `cancelou`, data e hora, serviço, profissional. Sem botões.
+Só é usado se o dono ligar os avisos da agenda no WhatsApp em *Ajustes*; sem isso, pode deixar de criar.
+
 ### `convite_retorno` (Marketing)
 
 > Oi, {{1}}! Faz um tempo desde o seu último corte na {{2}}. Quer marcar um horário? Para não receber mais convites, toque em PARAR.

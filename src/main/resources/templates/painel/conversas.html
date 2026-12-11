@@ -5,6 +5,7 @@
 <header th:replace="~{fragmentos/layout :: voltar(@{/painel}, 'Hoje')}"></header>
 <main>
     <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <nav th:replace="~{fragmentos/layout :: abas-avisos('conversas')}"></nav>
     <h1>Conversas</h1>
     <p class="vazio" th:if="${#lists.isEmpty(conversas)}">Quando um cliente escrever no WhatsApp, a conversa aparece aqui.</p>
     <ul class="linhas cartao" th:unless="${#lists.isEmpty(conversas)}">

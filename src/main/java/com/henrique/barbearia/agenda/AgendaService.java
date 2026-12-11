@@ -61,6 +61,7 @@ public class AgendaService {
         var profissional = travarProfissionalLivre(new Pedido(servicoId, profissionalId, null), inicio);
         var agendamento = agendamentos.saveAndFlush(
                 new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
+        registrar(agendamento, EventoAgenda.Tipo.MARCADO_PELO_CLIENTE);
         eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false, true));
         return AgendamentoView.de(agendamento);
     }
@@ -133,11 +134,12 @@ public class AgendaService {
         var agendamento = doCliente(agendamentoId, clienteId);
         var profissional = travarProfissionalLivre(
                 new Pedido(agendamento.getServico().getId(), profissionalId, agendamentoId), novoInicio);
+        Long anterior = agendamento.getProfissional().getId();
         agendamento.remarcar(profissional, novoInicio, clock.instant());
         agendamentos.flush();
         // O job pode ter marcado o lembrete do horário antigo depois que este agendamento foi lido.
         agendamentos.devolverLembrete(agendamentoId, TenantContext.atual());
-        registrar(agendamentoId, EventoAgenda.Tipo.REMARCADO);
+        registrar(agendamento, EventoAgenda.Tipo.REMARCADO, anterior.equals(profissional.getId()) ? null : anterior);
         eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamentoId, true, true));
         return AgendamentoView.de(agendamento);
     }
@@ -147,8 +149,9 @@ public class AgendaService {
     }
 
     public void cancelarPeloCliente(long agendamentoId, long clienteId) {
-        doCliente(agendamentoId, clienteId).cancelar(clock.instant());
-        registrar(agendamentoId, EventoAgenda.Tipo.CANCELADO_PELO_CLIENTE);
+        var agendamento = doCliente(agendamentoId, clienteId);
+        agendamento.cancelar(clock.instant());
+        registrar(agendamento, EventoAgenda.Tipo.CANCELADO_PELO_CLIENTE);
         eventos.publishEvent(new AgendamentoCancelado(TenantContext.atual(), agendamentoId, true));
     }
 
@@ -158,11 +161,15 @@ public class AgendaService {
     }
 
     public void registrarLembreteEnviado(long agendamentoId) {
-        registrar(agendamentoId, EventoAgenda.Tipo.LEMBRETE_ENVIADO);
+        registrar(obter(agendamentoId), EventoAgenda.Tipo.LEMBRETE_ENVIADO);
     }
 
-    private void registrar(long agendamentoId, EventoAgenda.Tipo tipo) {
-        historico.save(new EventoAgenda(agendamentoId, tipo, clock.instant()));
+    private void registrar(Agendamento agendamento, EventoAgenda.Tipo tipo) {
+        registrar(agendamento, tipo, null);
+    }
+
+    private void registrar(Agendamento agendamento, EventoAgenda.Tipo tipo, Long profissionalAnteriorId) {
+        historico.save(new EventoAgenda(agendamento, tipo, profissionalAnteriorId, clock.instant()));
     }
 
     public void encerrar(long agendamentoId, StatusAgendamento resultado) {

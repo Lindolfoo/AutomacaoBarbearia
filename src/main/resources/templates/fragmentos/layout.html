@@ -25,11 +25,17 @@
     </button>
 </form>
 
-<!-- Leva às conversas; o ponto aparece quando algum cliente espera resposta. -->
-<a th:fragment="sino" class="redondo" th:href="@{/painel/conversas}" hx-get="/painel/conversas/aguardando" hx-trigger="every 30s" hx-swap="outerHTML"
-   th:aria-label="${aguardando > 0} ? |Conversas: ${aguardando} esperando resposta| : 'Conversas'">
-    <svg th:replace="~{:: icone('sino')}"></svg><span class="ponto" th:if="${aguardando > 0}"></span>
+<!-- O ponto aparece quando algum cliente espera resposta ou mexeu na agenda. -->
+<a th:fragment="sino" class="redondo" th:href="${aguardando > 0} ? @{/painel/conversas} : @{/painel/avisos}" hx-get="/painel/avisos/sino" hx-trigger="every 30s" hx-swap="outerHTML"
+   th:aria-label="|Avisos: ${novidades} da agenda, ${aguardando} esperando resposta|">
+    <svg th:replace="~{:: icone('sino')}"></svg><span class="ponto" th:if="${aguardando + novidades > 0}"></span>
 </a>
+
+<!-- Agenda e conversas, nas duas telas a que o sino leva. -->
+<nav th:fragment="abas-avisos(aba)" class="chips" aria-label="Avisos">
+    <a th:href="@{/painel/avisos}" th:aria-current="${aba == 'agenda'} ? 'page'" th:text="${aba != 'agenda' and novidades > 0} ? |Agenda (${novidades})| : 'Agenda'"></a>
+    <a th:href="@{/painel/conversas}" th:aria-current="${aba == 'conversas'} ? 'page'" th:text="${aguardando > 0} ? |Conversas (${aguardando})| : 'Conversas'"></a>
+</nav>
 
 <!-- Topo das telas internas: voltar, rótulo e tema. -->
 <header th:fragment="voltar(destino, rotulo)" class="topo topo-interno">

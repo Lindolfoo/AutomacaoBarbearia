@@ -26,7 +26,7 @@ docker compose up -d                                        # PostgreSQL local
 | Pacote | Responsabilidade |
 |---|---|
 | `core` | barbearia, usuário, cliente, segurança (JWT), isolamento por tenant |
-| `agenda` | serviços, profissionais (horário, serviços que fazem), agendamentos, bloqueios, horários livres, relatório |
+| `agenda` | serviços, profissionais (horário, serviços que fazem), agendamentos, bloqueios, horários livres, avisos, relatório |
 | `mensageria` | webhook, envio pela Graph API, conversa e máquina de estados |
 | `agendador` | jobs de lembrete, reativação e retomada de conversas pausadas |
 | `painel` | telas do dono (Thymeleaf + HTMX): Hoje, Agenda, Clientes, Resumo; conversas e ajustes |

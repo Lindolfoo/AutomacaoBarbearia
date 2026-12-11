@@ -1,9 +1,11 @@
 package com.henrique.barbearia.core.usuario;
 
+import com.henrique.barbearia.core.tenant.TenantContext;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import com.henrique.barbearia.shared.RegraDeNegocioException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,6 +47,14 @@ public class UsuarioService {
         }
         usuario.trocarSenha(codificar(novaSenha), clock.instant());
         return usuario;
+    }
+
+    /** @return a marca anterior */
+    @Transactional
+    public Instant marcarAvisosVistos(long usuarioId, Instant agora) {
+        var anterior = usuarios.findById(usuarioId).orElseThrow().getAvisosVistosEm();
+        usuarios.marcarAvisosVistos(usuarioId, TenantContext.atual(), agora);
+        return anterior;
     }
 
     @Transactional(readOnly = true)

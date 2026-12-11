@@ -1,5 +1,6 @@
 package com.henrique.barbearia.painel;
 
+import com.henrique.barbearia.agenda.EventoAgenda;
 import com.henrique.barbearia.agenda.StatusAgendamento;
 import com.henrique.barbearia.core.barbearia.Barbearia;
 import com.henrique.barbearia.core.seguranca.UsuarioLogado;
@@ -92,6 +93,15 @@ class Telas {
             case AGENDADO -> "Aguardando";
             case CONFIRMADO -> "Confirmou";
             default -> status.rotulo();
+        };
+    }
+
+    public String oQueFez(EventoAgenda.Tipo tipo) {
+        return switch (tipo) {
+            case MARCADO_PELO_CLIENTE -> "marcou";
+            case REMARCADO -> "mudou para";
+            case CANCELADO_PELO_CLIENTE -> "cancelou";
+            case LEMBRETE_ENVIADO -> "recebeu o lembrete de";
         };
     }
 

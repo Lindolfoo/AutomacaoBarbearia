@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Avisos')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel}, 'Hoje')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <nav th:replace="~{fragmentos/layout :: abas-avisos('agenda')}"></nav>
+    <h1>Avisos</h1>
+    <p class="vazio" th:if="${#lists.isEmpty(avisos)}">Quando um cliente marcar, remarcar ou cancelar pelo WhatsApp, aparece aqui.</p>
+    <ul class="linhas cartao" th:unless="${#lists.isEmpty(avisos)}">
+        <li th:each="a : ${avisos}">
+            <a th:href="@{/painel/agendamentos/{id}(id=${a.agendamentoId})}">
+                <span class="quem"><span><b class="nome" th:text="${a.cliente}"></b> <span th:class="${a.tipo.name() == 'CANCELADO_PELO_CLIENTE'} ? 'faltou'" th:text="${@telas.oQueFez(a.tipo)}"></span> <span th:text="${@telas.diaEHora(a.horario, barbearia)}"></span></span>
+                    <small th:text="|${a.servico} com ${a.profissional}|"></small></span>
+                <span class="direita"><em class="selo novo" th:if="${a.ocorridoEm.isAfter(vistosAte)}">Novo</em><small th:text="${@telas.quando(a.ocorridoEm, hoje, barbearia)}"></small></span>
+            </a>
+        </li>
+    </ul>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>
