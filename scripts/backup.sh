@@ -20,4 +20,5 @@ mv "$arquivo.parcial" "$arquivo"
 rclone copy "$arquivo" "$destino"
 rclone delete --min-age 7d --include 'barbearia-*.dump' "$destino"
 find backups -name 'barbearia-*.dump*' -mtime +2 -delete
+find backups -name 'antes-de-restaurar-*.dump' -mtime +7 -delete
 echo "$(date -Is) backup enviado: $arquivo"
