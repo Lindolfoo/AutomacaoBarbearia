@@ -12,6 +12,13 @@
         <button class="principal">Salvar</button>
     </form>
 
+    <h2>Serviços que faz</h2>
+    <p class="vazio" th:if="${#lists.isEmpty(servicos)}">Cadastre os serviços primeiro.</p>
+    <form class="cartao" th:unless="${#lists.isEmpty(servicos)}" th:action="@{/painel/profissionais/{id}/servicos(id=${p.id})}" method="post">
+        <label class="marcar" th:each="s : ${servicos}"><input type="checkbox" name="servico" th:value="${s.id}" th:checked="${#sets.contains(faz, s.id)}"> <span th:text="${s.nome}"></span></label>
+        <button class="principal largo">Salvar serviços</button>
+    </form>
+
     <h2>Horário de trabalho</h2>
     <form class="cartao funcionamento escolha" th:action="@{/painel/profissionais/{id}/horario(id=${p.id})}" method="post">
         <label class="marcar"><input type="radio" name="proprio" value="false" th:checked="${!p.horarioProprio}"> Igual ao da barbearia</label>

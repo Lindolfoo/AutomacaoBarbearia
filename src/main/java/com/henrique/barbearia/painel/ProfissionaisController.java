@@ -3,6 +3,7 @@ package com.henrique.barbearia.painel;
 import com.henrique.barbearia.agenda.CatalogoService;
 import com.henrique.barbearia.agenda.ExpedienteService;
 import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -37,6 +38,8 @@ class ProfissionaisController {
     @GetMapping("/{id}")
     String abrir(@PathVariable long id, Model model) {
         model.addAttribute("p", catalogo.profissional(id));
+        model.addAttribute("servicos", catalogo.servicosAtivos());
+        model.addAttribute("faz", catalogo.servicosDoProfissional(id));
         model.addAttribute("dias", ExpedienteForm.linhas(expedientes.paraEditar(id)));
         return "painel/profissional";
     }
@@ -58,6 +61,13 @@ class ProfissionaisController {
         avisos.addFlashAttribute("sucesso", fora == 0 ? "Horário salvo."
                 : "Horário salvo. " + fora + " atendimento(s) já marcado(s) ficaram fora dele e continuam valendo. "
                         + "Confira na agenda.");
+        return pagina(id);
+    }
+
+    @PostMapping("/{id}/servicos")
+    String servicos(@PathVariable long id, @RequestParam(defaultValue = "") Set<Long> servico, RedirectAttributes avisos) {
+        catalogo.definirServicosDoProfissional(id, servico);
+        avisos.addFlashAttribute("sucesso", "Serviços salvos.");
         return pagina(id);
     }
 

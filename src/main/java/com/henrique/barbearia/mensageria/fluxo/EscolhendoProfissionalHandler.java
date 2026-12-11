@@ -29,7 +29,7 @@ class EscolhendoProfissionalHandler extends EtapaDeLista {
 
     @Override
     List<Opcao> opcoes(Atendimento a, ContextoConversa contexto) {
-        var profissionais = catalogo.profissionaisAtivos();
+        var profissionais = catalogo.profissionaisQueFazem(contexto.servicoId());
         if (profissionais.isEmpty()) {
             return List.of();
         }
@@ -49,7 +49,7 @@ class EscolhendoProfissionalHandler extends EtapaDeLista {
         if (QUALQUER_UM.equals(valor)) {
             return Passo.irPara(EstadoConversa.ESCOLHENDO_DIA, contexto.comProfissional(null));
         }
-        return catalogo.profissionaisAtivos().stream().filter(p -> p.getId().toString().equals(valor)).findFirst()
+        return catalogo.profissionaisQueFazem(contexto.servicoId()).stream().filter(p -> p.getId().toString().equals(valor)).findFirst()
                 .map(p -> Passo.irPara(EstadoConversa.ESCOLHENDO_DIA, contexto.comProfissional(p.getId())))
                 .orElseGet(() -> Passo.irPara(EstadoConversa.ESCOLHENDO_PROFISSIONAL, contexto,
                         new Texto("Esse profissional não está mais disponível.")));

@@ -26,7 +26,7 @@ docker compose up -d                                        # PostgreSQL local
 | Pacote | Responsabilidade |
 |---|---|
 | `core` | barbearia, usuário, cliente, segurança (JWT), isolamento por tenant |
-| `agenda` | serviços, profissionais (horário), agendamentos, bloqueios, horários livres, relatório |
+| `agenda` | serviços, profissionais (horário, serviços que fazem), agendamentos, bloqueios, horários livres, relatório |
 | `mensageria` | webhook, envio pela Graph API, conversa e máquina de estados |
 | `agendador` | jobs de lembrete, reativação e retomada de conversas pausadas |
 | `painel` | telas do dono (Thymeleaf + HTMX): Hoje, Agenda, Clientes, Resumo; conversas e ajustes |
@@ -54,7 +54,8 @@ necessariamente na ordem de chegada.
 **Agenda**
 - Dois agendamentos nunca ocupam o mesmo horário do mesmo profissional: `AgendaService` trava o
   profissional (`FOR UPDATE`) e confere de novo; a constraint `agendamento_sem_sobreposicao` é a garantia final.
-- O horário de cada profissional vem de `ExpedienteService.semanas`, sempre limitado ao da barbearia.
+- O horário de cada profissional vem de `ExpedienteService.semanas`, sempre limitado ao da barbearia. Quem faz cada serviço
+  vem de `ServicoRecusado`, que guarda só as exceções.
 - Cálculo de horários fica em `CalculadoraDisponibilidade`, classe pura, sem banco nem Spring.
 - Dinheiro é `BigDecimal`. Instantes são `Instant`/`TIMESTAMPTZ`; converta para o fuso da barbearia só na borda.
 - Não configure `hibernate.jdbc.time_zone`: ele desloca as colunas `TIME` (expediente) conforme o fuso da JVM.

@@ -39,6 +39,7 @@ public class AgendaService {
     private final EventoAgendaRepository historico;
     private final BloqueioAgendaRepository bloqueios;
     private final ServicoRepository servicos;
+    private final ServicoRecusadoRepository recusados;
     private final ProfissionalRepository profissionais;
     private final ClienteRepository clientes;
     private final DisponibilidadeService disponibilidade;
@@ -73,6 +74,7 @@ public class AgendaService {
                 .orElseThrow(() -> new RegraDeNegocioException("Escolha um serviço ativo."));
         var cliente = clientes.findById(clienteId).filter(c -> !c.isAnonimizado())
                 .orElseThrow(() -> new NaoEncontradoException("Cliente não encontrado."));
+        exigirQueFaca(profissionalId, servico);
         var profissional = travarParaEncaixe(profissionalId, servico.getNome(), Intervalo.de(inicio, servico.duracao()), null);
         var agendamento = agendamentos.saveAndFlush(
                 new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
@@ -86,6 +88,9 @@ public class AgendaService {
         if (agendamento.getInicio().equals(novoInicio) && agendamento.getProfissional().getId() == profissionalId) {
             throw new RegraDeNegocioException("Escolha outro horário ou outro profissional.");
         }
+        if (agendamento.getProfissional().getId() != profissionalId) {
+            exigirQueFaca(profissionalId, agendamento.getServico());
+        }
         var profissional = travarParaEncaixe(profissionalId, agendamento.getServico().getNome(),
                 Intervalo.de(novoInicio, agendamento.duracao()), agendamentoId);
         agendamento.remarcarPelaBarbearia(profissional, novoInicio, clock.instant());
@@ -93,6 +98,13 @@ public class AgendaService {
         agendamentos.devolverLembrete(agendamentoId, TenantContext.atual());
         eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamentoId, true, false));
         return AgendamentoView.de(agendamento);
+    }
+
+    private void exigirQueFaca(long profissionalId, Servico servico) {
+        if (recusados.profissionaisQueNaoFazem(servico.getId()).contains(profissionalId)) {
+            throw new RegraDeNegocioException("Esse profissional não faz " + servico.getNome()
+                    + ". Escolha outro ou mude em Ajustes, Profissionais.");
+        }
     }
 
     /** @param ignorarId agendamento que está mudando de lugar; nulo se for novo */
@@ -203,7 +215,9 @@ public class AgendaService {
      * agendamento. A conferência refaz o cálculo completo, então também barra bloqueio, dia fechado e passado.
      */
     private Profissional travarProfissionalLivre(Pedido pedido, Instant inicio) {
-        var candidatos = profissionais.travarAtivos(pedido.profissionalId());
+        var naoFazem = recusados.profissionaisQueNaoFazem(pedido.servicoId());
+        var candidatos = profissionais.travarAtivos(pedido.profissionalId()).stream()
+                .filter(p -> !naoFazem.contains(p.getId())).toList();
         var fuso = barbearias.atual().fuso();
         var dia = inicio.atZone(fuso).toLocalDate();
         if (dia.isAfter(LocalDate.now(clock.withZone(fuso)).plusDays(DisponibilidadeService.DIAS_A_FRENTE))) {
