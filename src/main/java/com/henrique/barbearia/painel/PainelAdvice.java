@@ -1,5 +1,6 @@
 package com.henrique.barbearia.painel;
 
+import com.henrique.barbearia.agenda.AvisosService;
 import com.henrique.barbearia.core.barbearia.Barbearia;
 import com.henrique.barbearia.core.barbearia.BarbeariaService;
 import com.henrique.barbearia.core.seguranca.UsuarioLogado;
@@ -30,6 +31,7 @@ class PainelAdvice {
 
     private final BarbeariaService barbearias;
     private final ConversaService conversas;
+    private final AvisosService avisos;
 
     @ModelAttribute("tema")
     String tema(@CookieValue(name = TemaController.COOKIE, required = false) String tema) {
@@ -49,6 +51,15 @@ class PainelAdvice {
     @ModelAttribute("aguardando")
     Long aguardando() {
         return TenantContext.atualOuNulo() == null ? null : conversas.aguardandoAtendente();
+    }
+
+    @ModelAttribute("novidades")
+    Long novidades(@AuthenticationPrincipal Jwt token) {
+        if (token == null) {
+            return null;
+        }
+        var usuario = UsuarioLogado.de(token);
+        return avisos.naoVistos(usuario.id(), usuario.profissionalId());
     }
 
     @ExceptionHandler({RegraDeNegocioException.class, NaoEncontradoException.class})

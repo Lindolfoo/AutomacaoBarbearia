@@ -24,6 +24,8 @@ public class Barbearia {
     private String whatsappPhoneNumberId;
     /** Quem é avisado quando um cliente pede atendente. Nulo = só o contador do painel. */
     private String telefoneAvisos;
+    /** Avisar também quando um cliente marca, remarca ou cancela pelo robô. */
+    private boolean avisarAgenda;
     private String endereco;
     private String logo;
     private String fusoHorario = "America/Sao_Paulo";
@@ -41,10 +43,12 @@ public class Barbearia {
         this.logo = logo;
     }
 
-    public void configurar(String nome, String endereco, String telefoneAvisos, int passoAgendaMin, int diasReativacao, int horasPausaHumano) {
+    public void configurar(String nome, String endereco, String telefoneAvisos, boolean avisarAgenda, int passoAgendaMin,
+                           int diasReativacao, int horasPausaHumano) {
         this.nome = nome;
         this.endereco = endereco;
         this.telefoneAvisos = telefoneAvisos;
+        this.avisarAgenda = avisarAgenda;
         this.passoAgendaMin = passoAgendaMin;
         this.diasReativacao = diasReativacao;
         this.horasPausaHumano = horasPausaHumano;

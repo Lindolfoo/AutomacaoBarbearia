@@ -26,9 +26,10 @@ class AjustesController {
 
     @PostMapping("/geral")
     String geral(@RequestParam String nome, @RequestParam String endereco,
-                 @RequestParam(required = false) String telefoneAvisos, @RequestParam int passoAgendaMin,
+                 @RequestParam(required = false) String telefoneAvisos,
+                 @RequestParam(defaultValue = "false") boolean avisarAgenda, @RequestParam int passoAgendaMin,
                  @RequestParam int diasReativacao, @RequestParam int horasPausaHumano, RedirectAttributes avisos) {
-        barbearias.configurar(nome, endereco, telefoneAvisos, passoAgendaMin, diasReativacao, horasPausaHumano);
+        barbearias.configurar(nome, endereco, telefoneAvisos, avisarAgenda, passoAgendaMin, diasReativacao, horasPausaHumano);
         return salvo(avisos);
     }
 

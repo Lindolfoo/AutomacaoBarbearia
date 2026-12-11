@@ -11,6 +11,7 @@
         <label>Nome <input name="nome" th:value="${barbearia.nome}" maxlength="120" required></label>
         <label>Endereço enviado na confirmação <input name="endereco" th:value="${barbearia.endereco}" maxlength="255" required></label>
         <label>Seu WhatsApp, para ser avisado quando um cliente pedir atendente (opcional) <input type="tel" name="telefoneAvisos" th:value="${barbearia.telefoneAvisos} ? ${@telas.telefone(barbearia.telefoneAvisos)} : ''" placeholder="(11) 90000-0000"></label>
+        <label class="marcar"><input type="checkbox" name="avisarAgenda" value="true" th:checked="${barbearia.avisarAgenda}"> <span>Avisar também quando um cliente marcar, remarcar ou cancelar <small>(a Meta cobra cada mensagem; no sino do painel é grátis)</small></span></label>
         <label>Oferecer um horário a cada (minutos) <input type="number" name="passoAgendaMin" th:value="${barbearia.passoAgendaMin}" min="5" max="240" step="5" required></label>
         <label>Convidar quem não vem há (dias) <input type="number" name="diasReativacao" th:value="${barbearia.diasReativacao}" min="1" max="365" required></label>
         <label>Devolver ao robô conversas paradas há (horas) <input type="number" name="horasPausaHumano" th:value="${barbearia.horasPausaHumano}" min="1" max="168" required></label>

@@ -21,6 +21,7 @@ public class Usuario extends EntidadeDoTenant {
     @Enumerated(EnumType.STRING)
     private Papel papel;
     private Instant senhaAlteradaEm;
+    private Instant avisosVistosEm;
     /** Cadastro do barbeiro que usa este login. Nulo = o dono. */
     private Long profissionalId;
 
@@ -29,12 +30,17 @@ public class Usuario extends EntidadeDoTenant {
         this.email = email;
         trocarSenha(senhaHash, agora);
         this.papel = papel;
+        this.avisosVistosEm = agora;
     }
 
     static Usuario doProfissional(long profissionalId, String nome, String email, String senhaHash, Instant agora) {
         var usuario = new Usuario(nome, email, senhaHash, Papel.PROFISSIONAL, agora);
         usuario.profissionalId = profissionalId;
         return usuario;
+    }
+
+    void verAvisos(Instant agora) {
+        this.avisosVistosEm = agora;
     }
 
     /** Invalida as sessões abertas. O token guarda a emissão em segundos, por isso o truncamento. */

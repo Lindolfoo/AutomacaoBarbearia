@@ -247,6 +247,10 @@ main > h2:not(.secao) { margin: 24px 0 12px; }
     .funcionamento legend { grid-column: 1 / -1; }
 }
 
+/* Avisos */
+.quem b.nome { display: inline; }
+.selo.novo { background: var(--dourado-fundo); color: var(--sobre-dourado-fundo); border-color: transparent; }
+
 section.cartao > form { margin-top: 14px; }
 
 /* Página de privacidade e rodapé do login */

@@ -27,12 +27,6 @@ class ConversasController {
         return "painel/conversas";
     }
 
-    /** Número de clientes esperando atendimento, consultado de tempos em tempos pelo sino. */
-    @GetMapping("/aguardando")
-    String aguardando() {
-        return "fragmentos/layout :: sino";
-    }
-
     @GetMapping("/{id}")
     String abrir(@PathVariable long id, Model model) {
         carregar(id, model);

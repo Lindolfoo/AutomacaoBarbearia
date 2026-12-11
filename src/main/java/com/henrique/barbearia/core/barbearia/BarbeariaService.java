@@ -47,15 +47,19 @@ public class BarbeariaService {
     }
 
     @Transactional
-    public void configurar(String nome, String endereco, String telefoneAvisos, int passoAgendaMin, int diasReativacao,
-                           int horasPausaHumano) {
+    public void configurar(String nome, String endereco, String telefoneAvisos, boolean avisarAgenda, int passoAgendaMin,
+                           int diasReativacao, int horasPausaHumano) {
         if (nome.isBlank() || endereco.isBlank()) {
             throw new RegraDeNegocioException("Informe o nome e o endereço.");
         }
         if (passoAgendaMin < 5 || passoAgendaMin > 240 || diasReativacao < 1 || horasPausaHumano < 1) {
             throw new RegraDeNegocioException("Confira os números: o intervalo entre horários vai de 5 a 240 minutos.");
         }
-        atual().configurar(nome.strip(), endereco.strip(), Telefones.normalizar(telefoneAvisos), passoAgendaMin, diasReativacao, horasPausaHumano);
+        String telefone = Telefones.normalizar(telefoneAvisos);
+        if (avisarAgenda && telefone == null) {
+            throw new RegraDeNegocioException("Informe o seu WhatsApp para receber os avisos da agenda.");
+        }
+        atual().configurar(nome.strip(), endereco.strip(), telefone, avisarAgenda, passoAgendaMin, diasReativacao, horasPausaHumano);
     }
 
     @Transactional
