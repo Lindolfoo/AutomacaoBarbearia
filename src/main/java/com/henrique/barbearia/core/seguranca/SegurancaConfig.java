@@ -53,7 +53,7 @@ public class SegurancaConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/login").permitAll()
-                        .anyRequest().authenticated())
+                        .anyRequest().hasRole("DONO")) // a resposta traz telefone e preço de todos os atendimentos
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversor())))
                 .addFilterAfter(new TenantFilter(), BearerTokenAuthenticationFilter.class)
                 .build();
