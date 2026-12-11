@@ -46,6 +46,15 @@ Botão de resposta rápida: `Agendar`.
 
 Usado quando o dono cancela pelo painel e o cliente não escreve há mais de 24 h.
 
+### `agendamento_alterado` (Utilidade)
+
+> Oi, {{1}}! Seu horário na {{2}} mudou para {{3}}, com {{4}}. Se não puder nesse horário, é só remarcar ou cancelar por aqui.
+
+Variáveis: cliente, barbearia, data e hora, profissional.
+Botão de resposta rápida: `Meus horários`.
+
+Usado quando o dono remarca pelo painel e o cliente não escreve há mais de 24 h.
+
 ### `cliente_aguardando` (Utilidade)
 
 > {{1}} pediu para falar com um atendente da {{2}}. Responda pelo painel, em Conversas.

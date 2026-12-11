@@ -31,6 +31,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 class NotificacoesDeAgendamento {
 
     static final String TEMPLATE_CANCELAMENTO = "agendamento_cancelado";
+    static final String TEMPLATE_ALTERACAO = "agendamento_alterado";
 
     private final ConsultaAgendaService consulta;
     private final BarbeariaService barbearias;
@@ -41,6 +42,10 @@ class NotificacoesDeAgendamento {
     @TransactionalEventListener
     void aoCriar(AgendamentoCriado evento) {
         avisar(evento.barbeariaId(), evento.agendamentoId(), (barbearia, h) -> {
+            if (evento.remarcado() && !evento.peloCliente()) {
+                avisarMudanca(barbearia, h);
+                return;
+            }
             if (!envio.janelaAberta(h.clienteId())) {
                 return; // marcado pelo dono, com o cliente na frente dele ou ao telefone
             }
@@ -79,6 +84,17 @@ class NotificacoesDeAgendamento {
                     : new Template(TEMPLATE_CANCELAMENTO, List.of(h.cliente(), barbearia.getNome(), quando),
                             List.of(Acoes.AGENDAR), texto));
         });
+    }
+
+    /** A barbearia mudou o horário: o cliente precisa saber mesmo que não escreva há dias. */
+    private void avisarMudanca(Barbearia barbearia, AgendamentoView h) {
+        String quando = Formatos.diaEHora(h.inicio(), barbearia.fuso());
+        String texto = "Oi, " + h.cliente() + "! Seu horário na " + barbearia.getNome() + " mudou para " + quando
+                + ", com " + h.profissional() + ". Se não puder nesse horário, é só remarcar ou cancelar por aqui.";
+        envio.enviar(h.clienteId(), envio.janelaAberta(h.clienteId())
+                ? new Botoes(texto, Acoes.MEUS_HORARIOS, Acoes.ATENDENTE)
+                : new Template(TEMPLATE_ALTERACAO, List.of(h.cliente(), barbearia.getNome(), quando, h.profissional()),
+                        List.of(Acoes.MEUS_HORARIOS), texto));
     }
 
     private boolean temWhatsapp(AgendamentoView h) {

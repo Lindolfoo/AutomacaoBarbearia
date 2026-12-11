@@ -60,7 +60,7 @@ public class AgendaService {
         var profissional = travarProfissionalLivre(new Pedido(servicoId, profissionalId, null), inicio);
         var agendamento = agendamentos.saveAndFlush(
                 new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
-        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false));
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false, true));
         return AgendamentoView.de(agendamento);
     }
 
@@ -73,25 +73,46 @@ public class AgendaService {
                 .orElseThrow(() -> new RegraDeNegocioException("Escolha um serviço ativo."));
         var cliente = clientes.findById(clienteId).filter(c -> !c.isAnonimizado())
                 .orElseThrow(() -> new NaoEncontradoException("Cliente não encontrado."));
-        if (inicio.isBefore(clock.instant().minus(ATRASO_ACEITO_NO_ENCAIXE))) {
+        var profissional = travarParaEncaixe(profissionalId, servico.getNome(), Intervalo.de(inicio, servico.duracao()), null);
+        var agendamento = agendamentos.saveAndFlush(
+                new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false, false));
+        return AgendamentoView.de(agendamento);
+    }
+
+    /** Mudança combinada com o dono. Segue a regra do encaixe e vale até para um atendimento atrasado. */
+    public AgendamentoView remarcarPelaBarbearia(long agendamentoId, long profissionalId, Instant novoInicio) {
+        var agendamento = obter(agendamentoId);
+        if (agendamento.getInicio().equals(novoInicio) && agendamento.getProfissional().getId() == profissionalId) {
+            throw new RegraDeNegocioException("Escolha outro horário ou outro profissional.");
+        }
+        var profissional = travarParaEncaixe(profissionalId, agendamento.getServico().getNome(),
+                Intervalo.de(novoInicio, agendamento.duracao()), agendamentoId);
+        agendamento.remarcarPelaBarbearia(profissional, novoInicio, clock.instant());
+        agendamentos.flush();
+        agendamentos.devolverLembrete(agendamentoId, TenantContext.atual());
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamentoId, true, false));
+        return AgendamentoView.de(agendamento);
+    }
+
+    /** @param ignorarId agendamento que está mudando de lugar; nulo se for novo */
+    private Profissional travarParaEncaixe(long profissionalId, String servico, Intervalo horario, Long ignorarId) {
+        if (horario.inicio().isBefore(clock.instant().minus(ATRASO_ACEITO_NO_ENCAIXE))) {
             throw new RegraDeNegocioException("Esse horário já passou.");
         }
         var profissional = profissionais.travarAtivos(profissionalId).stream().findFirst()
                 .orElseThrow(() -> new RegraDeNegocioException("Escolha um profissional ativo."));
-        var horario = Intervalo.de(inicio, servico.duracao());
-        if (ocupado(profissionalId, horario)) {
+        if (ocupado(profissionalId, horario, ignorarId)) {
             throw new RegraDeNegocioException(profissional.getNome() + " já tem compromisso nesse horário. "
-                    + servico.getNome() + " leva " + servico.duracao().toMinutes() + " minutos.");
+                    + servico + " leva " + Duration.between(horario.inicio(), horario.fim()).toMinutes() + " minutos.");
         }
-        var agendamento = agendamentos.saveAndFlush(
-                new Agendamento(cliente, profissional, servico, inicio, clock.instant()));
-        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamento.getId(), false));
-        return AgendamentoView.de(agendamento);
+        return profissional;
     }
 
-    private boolean ocupado(long profissionalId, Intervalo horario) {
+    private boolean ocupado(long profissionalId, Intervalo horario, Long ignorarId) {
         return agendamentos.ocupacoes(horario.inicio(), horario.fim()).stream()
-                        .anyMatch(o -> o.profissionalId() == profissionalId)
+                        .anyMatch(o -> o.profissionalId() == profissionalId
+                                && (ignorarId == null || o.agendamentoId() != ignorarId))
                 || bloqueios.noPeriodo(horario.inicio(), horario.fim()).stream()
                         .anyMatch(b -> b.getProfissional().getId() == profissionalId);
     }
@@ -105,7 +126,7 @@ public class AgendaService {
         // O job pode ter marcado o lembrete do horário antigo depois que este agendamento foi lido.
         agendamentos.devolverLembrete(agendamentoId, TenantContext.atual());
         registrar(agendamentoId, EventoAgenda.Tipo.REMARCADO);
-        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamentoId, true));
+        eventos.publishEvent(new AgendamentoCriado(TenantContext.atual(), agendamentoId, true, true));
         return AgendamentoView.de(agendamento);
     }
 

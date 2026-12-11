@@ -77,7 +77,7 @@ necessariamente na ordem de chegada.
 - Ícones vêm de `static/img/icones.svg` (fragmento `icone`), nunca emoji. Fontes ficam em `static/fonts`: a CSP
   bloqueia qualquer recurso externo.
 - No Thymeleaf, `th:if` é ignorado no mesmo elemento de um `th:replace`: envolva com `th:block`.
-- Encaixe (`AgendaService.encaixar`) é do dono: pode sair do expediente e da grade de horários, mas nunca sobrepor.
+- Encaixe (`AgendaService.encaixar`) e remarcação pelo painel (`remarcarPelaBarbearia`) são do dono: podem sair do expediente e da grade de horários, mas nunca sobrepor.
 
 ## Convenções
 

@@ -59,6 +59,12 @@ public class Agendamento extends EntidadeDoTenant {
         definirHorario(novoProfissional, Intervalo.de(novoInicio, duracao()), agora);
     }
 
+    /** O dono pode mudar também o atendimento que já devia ter começado. */
+    void remarcarPelaBarbearia(Profissional novoProfissional, Instant novoInicio, Instant agora) {
+        exigirPendente();
+        definirHorario(novoProfissional, Intervalo.de(novoInicio, duracao()), agora);
+    }
+
     void confirmar(Instant agora) {
         exigirPendenteEFuturo(agora);
         status = StatusAgendamento.CONFIRMADO;
@@ -104,10 +110,14 @@ public class Agendamento extends EntidadeDoTenant {
         this.lembreteEnviado = false;
     }
 
-    private void exigirPendenteEFuturo(Instant agora) {
+    private void exigirPendente() {
         if (!pendente()) {
             throw new RegraDeNegocioException("Este horário não está mais ativo (" + status.rotulo().toLowerCase() + ").");
         }
+    }
+
+    private void exigirPendenteEFuturo(Instant agora) {
+        exigirPendente();
         if (!inicio.isAfter(agora)) {
             throw new RegraDeNegocioException("Este horário já começou.");
         }

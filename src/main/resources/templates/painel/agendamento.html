@@ -17,6 +17,7 @@
         <a class="botao" th:if="${usuario.dono()}" th:href="@{/painel/clientes/{id}(id=${a.clienteId})}">Ver ficha</a>
         <a class="botao" th:if="${conversaId}" th:href="@{/painel/conversas/{id}(id=${conversaId})}">Ver conversa</a>
     </div>
+    <a class="botao largo" th:if="${a.pendente()}" th:href="@{/painel/agendamentos/{id}/remarcar(id=${a.id})}">Remarcar</a>
     <form th:if="${a.pendente() and !comecou}" th:action="@{/painel/agendamentos/{id}/cancelar(id=${a.id})}" method="post" hx-boost="true" hx-push-url="false"
           th:attr="hx-confirm=${a.telefone == null} ? 'Cancelar este horário?' : 'Cancelar este horário? O cliente será avisado pelo WhatsApp.'">
         <button class="perigo largo">Cancelar horário</button>
