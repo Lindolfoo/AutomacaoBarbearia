@@ -1,0 +1,68 @@
+package com.henrique.barbearia.core.barbearia;
+
+import com.henrique.barbearia.core.tenant.TenantContext;
+import com.henrique.barbearia.shared.RegraDeNegocioException;
+import com.henrique.barbearia.shared.Telefones;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class BarbeariaService {
+
+    /** {@code aberto = false} remove o expediente do dia. */
+    public record DiaDeFuncionamento(DayOfWeek dia, boolean aberto, LocalTime abre, LocalTime fecha,
+                                     LocalTime intervaloInicio, LocalTime intervaloFim) {
+    }
+
+    private final BarbeariaRepository barbearias;
+    private final HorarioFuncionamentoRepository horarios;
+
+    @Transactional(readOnly = true)
+    public Barbearia atual() {
+        return barbearias.findById(TenantContext.atual()).orElseThrow();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<DayOfWeek, HorarioFuncionamento> funcionamento() {
+        return horarios.findAll().stream()
+                .collect(Collectors.toMap(HorarioFuncionamento::getDiaSemana, Function.identity()));
+    }
+
+    @Transactional
+    public void configurar(String nome, String endereco, String telefoneAvisos, int passoAgendaMin, int diasReativacao,
+                           int horasPausaHumano) {
+        if (nome.isBlank() || endereco.isBlank()) {
+            throw new RegraDeNegocioException("Informe o nome e o endereço.");
+        }
+        if (passoAgendaMin < 5 || passoAgendaMin > 240 || diasReativacao < 1 || horasPausaHumano < 1) {
+            throw new RegraDeNegocioException("Confira os números: o intervalo entre horários vai de 5 a 240 minutos.");
+        }
+        atual().configurar(nome.strip(), endereco.strip(), Telefones.normalizar(telefoneAvisos), passoAgendaMin, diasReativacao, horasPausaHumano);
+    }
+
+    @Transactional
+    public void alterarFuncionamento(List<DiaDeFuncionamento> dias) {
+        var atuais = funcionamento();
+        for (var dia : dias) {
+            var existente = atuais.get(dia.dia());
+            if (!dia.aberto()) {
+                if (existente != null) {
+                    horarios.delete(existente);
+                }
+            } else if (existente != null) {
+                existente.alterar(dia.abre(), dia.fecha(), dia.intervaloInicio(), dia.intervaloFim());
+            } else {
+                horarios.save(new HorarioFuncionamento(
+                        dia.dia(), dia.abre(), dia.fecha(), dia.intervaloInicio(), dia.intervaloFim()));
+            }
+        }
+    }
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Serviços')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel}, 'Hoje')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <nav th:replace="~{fragmentos/layout :: abas('servicos')}"></nav>
+    <h1>Serviços</h1>
+    <form th:each="s : ${servicos}" class="cartao cadastro" th:classappend="${s.ativo} ? '' : 'inativo'" th:action="@{/painel/servicos/{id}(id=${s.id})}" method="post">
+        <label class="largo">Nome <input name="nome" th:value="${s.nome}" maxlength="60" required></label>
+        <label>Minutos <input type="number" name="duracaoMin" th:value="${s.duracaoMin}" min="5" max="480" step="5" required></label>
+        <label>Preço (R$) <input type="number" name="preco" th:value="${s.preco}" min="0" step="0.01" required></label>
+        <label class="marcar"><input type="checkbox" name="ativo" value="true" th:checked="${s.ativo}"> Aparece para o cliente</label>
+        <button>Salvar</button>
+    </form>
+    <form class="cartao cadastro novo" th:action="@{/painel/servicos}" method="post">
+        <h2 class="largo">Novo serviço</h2>
+        <label class="largo">Nome <input name="nome" maxlength="60" required></label>
+        <label>Minutos <input type="number" name="duracaoMin" value="30" min="5" max="480" step="5" required></label>
+        <label>Preço (R$) <input type="number" name="preco" min="0" step="0.01" required></label>
+        <button class="principal">Adicionar</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>

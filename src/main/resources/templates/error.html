@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Algo não funcionou</title>
+    <link rel="stylesheet" th:href="@{/css/painel.css}">
+</head>
+<body class="entrada">
+<main>
+    <h1 th:text="${status == 404} ? 'Página não encontrada' : (${status == 403} ? 'Acesso não permitido' : 'Algo não funcionou')"></h1>
+    <p th:if="${status == 403}">Seu usuário não tem acesso a esta tela, ou a página ficou aberta por muito tempo. Volte e tente de novo.</p>
+    <p th:unless="${status == 403 or status == 404}">O erro foi registrado. Tente de novo em instantes.</p>
+    <p><a th:href="@{/painel}">Voltar ao painel</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Bloqueio')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel/agenda(dia=${dia})}, 'Agenda')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <h1 th:text="${b.motivo} ?: 'Horário bloqueado'"></h1>
+    <article class="cartao">
+        <p class="rotulo" th:text="${b.profissional}"></p>
+        <p class="grande" th:text="|${@telas.diaEHora(b.inicio, barbearia)}|"></p>
+        <p th:text="|até ${@telas.diaEHora(b.fim, barbearia)}|"></p>
+    </article>
+    <form th:action="@{/painel/bloqueios/{id}/remover(id=${b.id})}" method="post">
+        <input type="hidden" name="dia" th:value="${dia}">
+        <button class="principal largo">Liberar horário</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('agenda')}"></nav>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Clientes')}"></head>
+<body>
+<header class="topo"><h1>Clientes</h1><form th:replace="~{fragmentos/layout :: tema}"></form></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <form th:action="@{/painel/clientes}" method="get">
+        <label class="oculto" for="busca">Buscar</label>
+        <input id="busca" type="search" name="busca" th:value="${busca}" placeholder="Nome ou telefone"
+               hx-get="/painel/clientes" hx-trigger="input changed delay:300ms" hx-target="#clientes" hx-swap="outerHTML">
+    </form>
+    <div id="clientes" th:fragment="lista">
+        <p class="vazio" th:if="${#lists.isEmpty(clientes)}">Nenhum cliente encontrado.</p>
+        <ul class="linhas cartao" th:unless="${#lists.isEmpty(clientes)}">
+            <li th:each="c : ${clientes}"><a th:href="@{/painel/clientes/{id}(id=${c.id})}">
+                <span class="quem"><b th:text="${c.nome}"></b><small th:text="${@telas.telefone(c.telefone)}"></small></span>
+                <small class="direita" th:if="${c.ultimaVisita == null}">ainda não veio</small>
+                <small class="direita" th:if="${c.ultimaVisita != null}">última visita<br><span th:text="${@telas.dia(c.ultimaVisita.atZone(barbearia.fuso()).toLocalDate())}"></span></small>
+            </a></li>
+        </ul>
+    </div>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('clientes')}"></nav>
+</body>
+</html>

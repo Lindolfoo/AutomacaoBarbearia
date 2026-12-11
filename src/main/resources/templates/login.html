@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Entrar')}"></head>
+<body class="entrada">
+<header class="topo topo-interno"><span></span><form th:replace="~{fragmentos/layout :: tema}"></form></header>
+<main>
+    <h1>Painel da barbearia</h1>
+    <p th:if="${erro}" class="aviso aviso-erro" role="alert" th:text="${erro}"></p>
+    <form th:action="@{/login}" method="post" class="pilha">
+        <label>E-mail <input type="email" name="email" th:value="${email}" autocomplete="username" required autofocus></label>
+        <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
+        <button class="principal">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

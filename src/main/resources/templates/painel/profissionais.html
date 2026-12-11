@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Profissionais')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel}, 'Hoje')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <nav th:replace="~{fragmentos/layout :: abas('profissionais')}"></nav>
+    <h1>Profissionais</h1>
+    <form th:each="p : ${profissionais}" class="cartao cadastro" th:classappend="${p.ativo} ? '' : 'inativo'" th:action="@{/painel/profissionais/{id}(id=${p.id})}" method="post">
+        <label class="largo">Nome <input name="nome" th:value="${p.nome}" maxlength="60" required></label>
+        <label class="marcar"><input type="checkbox" name="ativo" value="true" th:checked="${p.ativo}"> Recebe agendamentos</label>
+        <button>Salvar</button>
+    </form>
+    <form class="cartao cadastro novo" th:action="@{/painel/profissionais}" method="post">
+        <h2 class="largo">Novo profissional</h2>
+        <label class="largo">Nome <input name="nome" maxlength="60" required></label>
+        <button class="principal">Adicionar</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>

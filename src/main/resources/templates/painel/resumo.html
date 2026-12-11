@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Resumo')}"></head>
+<body>
+<header class="topo">
+    <div><p class="rotulo" th:text="${@telas.periodo(r.inicio, ultimoDia)}"></p><h1>Resumo da semana</h1></div>
+    <div class="botoes-topo"><form th:replace="~{fragmentos/layout :: tema}"></form></div>
+</header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <article class="cartao-forte">
+        <div class="linha"><p class="rotulo">Faturamento</p>
+            <nav class="setas" aria-label="Trocar de semana">
+                <a class="seta" th:href="@{/painel/resumo(dia=${r.inicio.minusDays(7)})}" aria-label="Semana anterior"><svg th:replace="~{fragmentos/layout :: icone('esquerda')}"></svg></a>
+                <a class="seta" th:unless="${semanaAtual}" th:href="@{/painel/resumo(dia=${r.inicio.plusDays(7)})}" aria-label="Próxima semana"><svg th:replace="~{fragmentos/layout :: icone('direita')}"></svg></a>
+            </nav></div>
+        <p class="faturamento" th:text="${@telas.reaisCurto(r.faturamento)}"></p>
+        <dl class="numeros simples">
+            <div><dd th:text="${r.concluidos}"></dd><dt th:text="${r.concluidos == 1} ? 'atendimento' : 'atendimentos'"></dt></div>
+            <div><dd th:text="${r.faltas}"></dd><dt th:text="${r.faltas == 1} ? 'falta' : 'faltas'"></dt></div>
+        </dl>
+        <p class="nota" th:if="${r.pendentes > 0}" th:text="|Por atender ou sem baixa: ${r.pendentes} (${@telas.reaisCurto(r.previsto)})|"></p>
+    </article>
+
+    <article class="cartao destaque com-icone">
+        <svg th:replace="~{fragmentos/layout :: icone('sino')}"></svg>
+        <p><b th:text="${r.lembretes == 1} ? '1 lembrete enviado.' : |${r.lembretes} lembretes enviados.|"></b>
+            <span th:text="${r.recuperados == 0} ? 'Nenhum horário foi cancelado ou remarcado pelos clientes.' : (${r.recuperados == 1} ? '1 horário foi cancelado ou remarcado a tempo e voltou para a agenda.' : |${r.recuperados} horários foram cancelados ou remarcados a tempo e voltaram para a agenda.|)"></span></p>
+    </article>
+
+    <section class="cartao">
+        <h2 class="rotulo">Atendimentos por dia</h2>
+        <ol class="grafico">
+            <li th:each="b : ${barras}" th:classappend="${b.maior} ? 'maior'" th:style="|--altura:${b.altura}|"><b th:text="${b.atendimentos}"></b><i></i><span th:text="${@telas.diaDaSemana(b.dia)}"></span></li>
+        </ol>
+    </section>
+
+    <h2 class="rotulo secao" th:text="|Sumiram há mais de ${barbearia.diasReativacao} dias|"></h2>
+    <p class="vazio" th:if="${#lists.isEmpty(sumidos)}">Ninguém sumido por enquanto.</p>
+    <ul class="linhas cartao" th:unless="${#lists.isEmpty(sumidos)}">
+        <li class="linha" th:each="s : ${sumidos}">
+            <a class="quem" th:href="@{/painel/clientes/{id}(id=${s.id})}"><b th:text="${s.nome}"></b><small th:text="|última visita há ${s.dias} dias|"></small></a>
+            <form th:if="${s.podeConvidar()}" th:action="@{/painel/clientes/{id}/convidar(id=${s.id})}" method="post" hx-boost="true" hx-push-url="false" hx-swap="innerHTML show:none" hx-disabled-elt="find button">
+                <button class="suave" th:aria-label="|Convidar ${s.nome}|">Convidar</button></form>
+            <small class="direita" th:if="${!s.autorizou}">Não autorizou convites</small>
+            <small class="direita" th:if="${s.autorizou and s.convidadoHa != null}" th:text="${s.convidadoHa == 0} ? 'Convidado' : |Convidado há ${s.convidadoHa} d|"></small>
+        </li>
+    </ul>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('resumo')}"></nav>
+</body>
+</html>

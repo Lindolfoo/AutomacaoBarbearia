@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Ficha do cliente')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel/clientes}, 'Clientes')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <div class="pessoa"><span class="iniciais" aria-hidden="true" th:text="${@telas.iniciais(cliente.nome)}"></span>
+        <div><h1 th:text="${cliente.nome}"></h1><p th:text="|${@telas.telefone(cliente.telefone)} · desde ${@telas.mesCurto(cliente.criadoEm, barbearia)}|"></p></div></div>
+    <div class="dupla">
+        <!-- A conversa do sistema sai pelo número da barbearia; sem ela, abre o WhatsApp de quem está usando o painel. -->
+        <a class="botao principal" th:if="${conversaId}" th:href="@{/painel/conversas/{id}(id=${conversaId})}"><svg th:replace="~{fragmentos/layout :: icone('conversa')}"></svg>WhatsApp</a>
+        <a class="botao principal" th:if="${conversaId == null and cliente.telefone != null}" th:href="|https://wa.me/${cliente.telefone}|" target="_blank" rel="noopener noreferrer"><svg th:replace="~{fragmentos/layout :: icone('conversa')}"></svg>WhatsApp</a>
+        <a class="botao" th:href="@{/painel/encaixe(cliente=${cliente.id})}">Agendar</a>
+    </div>
+    <dl class="numeros trio">
+        <div class="cartao"><dd th:text="${visitas.visitas}"></dd><dt th:text="${visitas.visitas == 1} ? 'visita' : 'visitas'"></dt></div>
+        <div class="cartao"><dd th:text="${cliente.ultimaVisita} ? ${@telas.diasDesde(cliente.ultimaVisita, hoje, barbearia)} + 'd' : '–'"></dd><dt>desde a última</dt></div>
+        <div class="cartao"><dd th:text="${visitas.faltas}"></dd><dt th:text="${visitas.faltas == 1} ? 'falta' : 'faltas'"></dt></div>
+    </dl>
+    <form class="cartao destaque" th:action="@{/painel/clientes/{id}/preferencias(id=${cliente.id})}" method="post">
+        <label class="rotulo" for="preferencias">Preferências</label>
+        <textarea id="preferencias" name="preferencias" maxlength="500" rows="3" placeholder="Corte, máquina, barba, profissional preferido" th:text="${cliente.preferencias}"></textarea>
+        <button>Salvar</button>
+    </form>
+    <article class="cartao linha" th:with="p=${visitas.proximo}">
+        <div><p class="rotulo">Próximo horário</p>
+            <p class="forte" th:if="${p == null}">Nenhum marcado</p>
+            <p class="forte" th:if="${p != null}"><a th:href="@{/painel/agendamentos/{id}(id=${p.id})}" th:text="|${@telas.quando(p.inicio, hoje, barbearia)} · ${p.servico}|"></a></p></div>
+        <th:block th:if="${p != null}"><span th:replace="~{fragmentos/layout :: selo(${p.status})}"></span></th:block>
+    </article>
+    <h2 class="rotulo secao">Histórico</h2>
+    <p class="vazio" th:if="${#lists.isEmpty(visitas.historico)}">Nenhum atendimento ainda.</p>
+    <ul class="linhas cartao" th:unless="${#lists.isEmpty(visitas.historico)}">
+        <li th:each="h : ${visitas.historico}"><a th:href="@{/painel/agendamentos/{id}(id=${h.id})}">
+            <span th:text="|${@telas.diaCurto(h.inicio, hoje, barbearia)} · ${h.servico}|"></span>
+            <b th:switch="${h.status.name()}" th:class="${#strings.toLowerCase(h.status)}"><th:block th:case="'CONCLUIDO'" th:text="${@telas.reaisCurto(h.preco)}"></th:block><th:block th:case="'FALTOU'">Faltou</th:block><th:block th:case="*">Sem baixa</th:block></b>
+        </a></li>
+    </ul>
+    <details class="cartao">
+        <summary>Privacidade</summary>
+        <p th:text="${cliente.consentimentoMensagens == null} ? 'Ainda não respondeu se aceita convites.' : (${cliente.consentimentoMensagens} ? 'Aceita receber convites.' : 'Não quer receber convites.')"></p>
+        <form class="pilha" th:action="@{/painel/clientes/{id}/anonimizar(id=${cliente.id})}" method="post">
+            <p>Se o cliente pediu a exclusão, apague nome, telefone, preferências e conversas. Os horários futuros dele serão liberados. Não dá para desfazer.</p>
+            <label class="marcar"><input type="checkbox" required> Entendi e quero apagar</label>
+            <button class="perigo">Apagar dados pessoais</button>
+        </form>
+    </details>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('clientes')}"></nav>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Hoje')}"></head>
+<body>
+<header class="topo">
+    <div><p class="rotulo" th:text="${@telas.diaPorExtenso(hoje)}"></p><h1>Hoje</h1></div>
+    <div class="botoes-topo">
+        <a class="redondo" th:href="${usuario.dono()} ? @{/painel/ajustes} : @{/painel/conta}" aria-label="Ajustes"><svg th:replace="~{fragmentos/layout :: icone('ajustes')}"></svg></a>
+        <form th:replace="~{fragmentos/layout :: tema}"></form>
+        <a th:replace="~{fragmentos/layout :: sino}"></a>
+    </div>
+</header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <!-- Atualiza sozinho a cada minuto: o "Agora" muda com o relógio e os clientes marcam a qualquer hora. -->
+    <div id="dia" th:attr="hx-get=@{/painel(profissional=${escolhido})}" hx-trigger="every 60s" hx-select="#dia" hx-swap="outerHTML">
+        <dl class="numeros cartao-forte">
+            <div><dd th:text="${resumo.agendados}"></dd><dt th:text="${resumo.agendados == 1} ? 'agendado' : 'agendados'"></dt></div>
+            <div><dd th:text="${resumo.confirmados}"></dd><dt th:text="${resumo.confirmados == 1} ? 'confirmou' : 'confirmaram'"></dt></div>
+            <div th:if="${usuario.dono()}"><dd th:text="${@telas.reaisCurto(resumo.previsto)}"></dd><dt>previsto</dt></div>
+        </dl>
+
+        <nav class="chips" aria-label="Filtrar por profissional" th:if="${#lists.size(profissionais) > 1}">
+            <a th:href="@{/painel}" th:aria-current="${escolhido == null} ? 'true'">Todos</a>
+            <a th:each="p : ${profissionais}" th:href="@{/painel(profissional=${p.id})}" th:aria-current="${escolhido == p.id} ? 'true'" th:text="${p.nome}"></a>
+        </nav>
+
+        <article class="cartao agora" th:each="a : ${atuais}">
+            <div class="linha"><p class="rotulo" th:text="|Agora · ${@telas.hora(a.inicio, barbearia)}|"></p>
+                <small th:text="|com ${a.profissional} · ${@telas.minutos(a.inicio, a.fim)} min|"></small></div>
+            <h2><a th:href="@{/painel/agendamentos/{id}(id=${a.id})}" th:text="${a.cliente}"></a></h2>
+            <p th:text="|${a.servico} · ${@telas.reaisCurto(a.preco)}|"></p>
+            <form th:replace="~{fragmentos/layout :: baixa(${a})}"></form>
+        </article>
+
+        <th:block th:unless="${#lists.isEmpty(semBaixa)}">
+            <h2 class="rotulo secao">Falta dar baixa</h2>
+            <article class="cartao" th:each="a : ${semBaixa}">
+                <div class="linha"><h3><a th:href="@{/painel/agendamentos/{id}(id=${a.id})}" th:text="${a.cliente}"></a></h3>
+                    <span class="hora" th:text="${@telas.hora(a.inicio, barbearia)}"></span></div>
+                <p th:text="|${a.servico} · ${a.profissional} · ${@telas.reaisCurto(a.preco)}|"></p>
+                <form th:replace="~{fragmentos/layout :: baixa(${a})}"></form>
+            </article>
+        </th:block>
+
+        <h2 class="rotulo secao">Próximos</h2>
+        <p class="vazio" th:if="${#lists.isEmpty(proximos)}">Nada mais para hoje.</p>
+        <ul class="lista-dia">
+            <li th:each="l : ${proximos}">
+                <a th:if="${l.agendamento != null}" class="cartao item" th:with="a=${l.agendamento}" th:href="@{/painel/agendamentos/{id}(id=${a.id})}">
+                    <span class="hora" th:text="${@telas.hora(a.inicio, barbearia)}"></span>
+                    <span class="quem"><b th:text="${a.cliente}"></b><small th:text="|${a.servico} · ${a.profissional}|"></small></span>
+                    <span th:replace="~{fragmentos/layout :: selo(${a.status})}"></span>
+                </a>
+                <a th:if="${l.livre != null}" class="cartao item vago" th:with="v=${l.livre}, h=${@telas.hora(l.inicio, barbearia)}"
+                   th:href="@{/painel/encaixe(profissional=${v.profissionalId},dia=${hoje},hora=${h})}">
+                    <span class="hora" th:text="${h}"></span>
+                    <span class="quem"><span th:text="|Livre até ${@telas.hora(v.fim, barbearia)}|"></span><small th:text="${v.profissional}"></small></span>
+                    <span class="suave">Encaixar</span>
+                </a>
+            </li>
+        </ul>
+
+        <th:block th:unless="${#lists.isEmpty(encerrados)}">
+            <h2 class="rotulo secao">Encerrados</h2>
+            <ul class="linhas cartao">
+                <li th:each="a : ${encerrados}"><a th:href="@{/painel/agendamentos/{id}(id=${a.id})}">
+                    <span><b class="hora" th:text="${@telas.hora(a.inicio, barbearia)}"></b> <span th:text="${a.cliente}"></span></span>
+                    <span th:class="${#strings.toLowerCase(a.status)}" th:text="${a.status.name() == 'CONCLUIDO'} ? ${@telas.reaisCurto(a.preco)} : 'Faltou'"></span>
+                </a></li>
+            </ul>
+        </th:block>
+    </div>
+    <a class="flutuante" th:href="@{/painel/encaixe}" aria-label="Novo encaixe"><svg th:replace="~{fragmentos/layout :: icone('mais')}"></svg></a>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>
