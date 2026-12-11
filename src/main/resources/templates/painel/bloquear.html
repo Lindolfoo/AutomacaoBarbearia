@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Bloquear horário')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel/agenda(dia=${dia})}, 'Agenda')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <h1>Bloquear horário</h1>
+    <form class="cartao pilha" th:action="@{/painel/bloqueios}" method="post" hx-boost="true">
+        <label>Profissional
+            <select name="profissionalId">
+                <option value="">Todos</option>
+                <option th:each="p : ${profissionais}" th:value="${p.id}" th:text="${p.nome}"></option>
+            </select>
+        </label>
+        <label>De <input type="datetime-local" name="inicio" th:value="${dia + 'T12:00'}" required></label>
+        <label>Até <input type="datetime-local" name="fim" th:value="${dia + 'T13:00'}" required></label>
+        <label>Motivo (opcional) <input name="motivo" maxlength="120" placeholder="Almoço, folga, médico"></label>
+        <button class="principal">Bloquear</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('agenda')}"></nav>
+</body>
+</html>

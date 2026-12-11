@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Encaixe')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(${dia == hoje} ? @{/painel} : @{/painel/agenda(dia=${dia})}, ${dia == hoje} ? 'Hoje' : 'Agenda')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <h1>Encaixar cliente</h1>
+    <form class="cartao pilha" th:action="@{/painel/encaixe}" method="post" hx-boost="true" hx-disabled-elt="find button.principal">
+        <fieldset id="cliente" class="pilha" th:fragment="cliente">
+            <legend class="rotulo">Cliente</legend>
+            <th:block th:if="${cliente == null}">
+                <label>Nome <input name="nome" maxlength="120" autocomplete="off" required
+                       hx-get="/painel/encaixe/clientes" hx-trigger="input changed delay:300ms" hx-target="#sugestoes" hx-swap="outerHTML"></label>
+                <ul id="sugestoes" class="sugestoes" aria-label="Clientes já cadastrados" aria-live="polite" th:fragment="sugestoes">
+                    <li th:each="s : ${sugestoes}"><button type="button" th:attr="hx-get=@{/painel/encaixe/cliente(id=${s.id})}" hx-target="#cliente" hx-swap="outerHTML">
+                        <b th:text="${s.nome}"></b> <small th:text="${@telas.telefone(s.telefone)}"></small></button></li>
+                </ul>
+                <label>WhatsApp com DDD (opcional, para o lembrete) <input type="tel" name="telefone" autocomplete="off" placeholder="(11) 90000-0000"></label>
+            </th:block>
+            <div class="linha" th:if="${cliente != null}">
+                <input type="hidden" name="clienteId" th:value="${cliente.id}">
+                <span class="quem"><b th:text="${cliente.nome}"></b><small th:text="${@telas.telefone(cliente.telefone)}"></small></span>
+                <button type="button" hx-get="/painel/encaixe/cliente" hx-target="#cliente" hx-swap="outerHTML">Trocar</button>
+            </div>
+        </fieldset>
+        <label>Serviço
+            <select name="servicoId" required>
+                <option th:each="s : ${servicos}" th:value="${s.id}" th:text="|${s.nome} · ${s.duracaoMin} min · ${@telas.reaisCurto(s.preco)}|"></option>
+            </select>
+        </label>
+        <label>Profissional
+            <select name="profissionalId" required>
+                <option th:each="p : ${profissionais}" th:value="${p.id}" th:selected="${p.id == profissional}" th:text="${p.nome}"></option>
+            </select>
+        </label>
+        <div class="dupla">
+            <label>Dia <input type="date" name="dia" th:value="${dia}" th:min="${hoje}" required></label>
+            <label>Hora <input type="time" name="hora" th:value="${hora}" required></label>
+        </div>
+        <button class="principal">Marcar</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>

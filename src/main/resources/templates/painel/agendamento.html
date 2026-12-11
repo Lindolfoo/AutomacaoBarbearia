@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Atendimento')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(${dia == hoje} ? @{/painel} : @{/painel/agenda(dia=${dia})}, ${dia == hoje} ? 'Hoje' : 'Agenda')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <div class="pessoa"><span class="iniciais" aria-hidden="true" th:text="${@telas.iniciais(a.cliente)}"></span>
+        <div><h1 th:text="${a.cliente}"></h1><p th:text="${@telas.telefone(a.telefone)}"></p></div></div>
+    <article class="cartao">
+        <div class="linha"><p class="rotulo" th:text="${@telas.diaPorExtenso(dia)}"></p><span th:replace="~{fragmentos/layout :: selo(${a.status})}"></span></div>
+        <p class="grande" th:text="|${@telas.hora(a.inicio, barbearia)} às ${@telas.hora(a.fim, barbearia)}|"></p>
+        <p th:text="|${a.servico} com ${a.profissional} · ${@telas.reaisCurto(a.preco)}|"></p>
+        <th:block th:if="${comecou and a.status.name() != 'CANCELADO'}"><form th:replace="~{fragmentos/layout :: baixa(${a})}"></form></th:block>
+    </article>
+    <div class="dupla">
+        <a class="botao" th:if="${usuario.dono()}" th:href="@{/painel/clientes/{id}(id=${a.clienteId})}">Ver ficha</a>
+        <a class="botao" th:if="${conversaId}" th:href="@{/painel/conversas/{id}(id=${conversaId})}">Ver conversa</a>
+    </div>
+    <form th:if="${a.pendente() and !comecou}" th:action="@{/painel/agendamentos/{id}/cancelar(id=${a.id})}" method="post" hx-boost="true" hx-push-url="false"
+          th:attr="hx-confirm=${a.telefone == null} ? 'Cancelar este horário?' : 'Cancelar este horário? O cliente será avisado pelo WhatsApp.'">
+        <button class="perigo largo">Cancelar horário</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('agenda')}"></nav>
+</body>
+</html>

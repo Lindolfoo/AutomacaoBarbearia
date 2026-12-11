@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Ajustes')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel}, 'Hoje')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <nav th:replace="~{fragmentos/layout :: abas('geral')}"></nav>
+    <h1>Barbearia</h1>
+    <form class="cartao pilha" th:action="@{/painel/ajustes/geral}" method="post">
+        <label>Nome <input name="nome" th:value="${barbearia.nome}" maxlength="120" required></label>
+        <label>Endereço enviado na confirmação <input name="endereco" th:value="${barbearia.endereco}" maxlength="255" required></label>
+        <label>Seu WhatsApp, para ser avisado quando um cliente pedir atendente (opcional) <input type="tel" name="telefoneAvisos" th:value="${barbearia.telefoneAvisos} ? ${@telas.telefone(barbearia.telefoneAvisos)} : ''" placeholder="(11) 90000-0000"></label>
+        <label>Oferecer um horário a cada (minutos) <input type="number" name="passoAgendaMin" th:value="${barbearia.passoAgendaMin}" min="5" max="240" step="5" required></label>
+        <label>Convidar quem não vem há (dias) <input type="number" name="diasReativacao" th:value="${barbearia.diasReativacao}" min="1" max="365" required></label>
+        <label>Devolver ao robô conversas paradas há (horas) <input type="number" name="horasPausaHumano" th:value="${barbearia.horasPausaHumano}" min="1" max="168" required></label>
+        <button class="principal">Salvar</button>
+    </form>
+    <h2>Horário de funcionamento</h2>
+    <form class="cartao funcionamento" th:action="@{/painel/ajustes/funcionamento}" method="post">
+        <fieldset th:each="d : ${dias}">
+            <legend><label class="marcar"><input type="checkbox" th:name="${d.dia + '.aberto'}" th:checked="${d.aberto}"> <span th:text="${d.nome}"></span></label></legend>
+            <label>Abre <input type="time" th:name="${d.dia + '.abre'}" th:value="${d.abre}"></label>
+            <label>Fecha <input type="time" th:name="${d.dia + '.fecha'}" th:value="${d.fecha}"></label>
+            <label>Intervalo de <input type="time" th:name="${d.dia + '.intervaloInicio'}" th:value="${d.intervaloInicio}"></label>
+            <label>até <input type="time" th:name="${d.dia + '.intervaloFim'}" th:value="${d.intervaloFim}"></label>
+        </fieldset>
+        <button class="principal">Salvar horários</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>

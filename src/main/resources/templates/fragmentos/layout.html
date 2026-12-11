@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeca(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" th:content="${tema == 'claro'} ? '#FAF8F3' : '#0A0A0A'">
+    <!-- historyCacheSize 0: o htmx guardaria cópias das telas, com dados de clientes, no navegador até depois de sair. -->
+    <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+    <!-- Lido logo no início para o cookie de CSRF sair antes do corpo da página. -->
+    <meta name="csrf" th:content="${_csrf?.token}">
+    <title th:text="${titulo}"></title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin th:href="@{/fonts/playfair-display-700.woff2}">
+    <link rel="stylesheet" th:href="@{/css/painel.css}">
+    <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+</head>
+<body>
+
+<svg th:fragment="icone(nome)" class="icone" aria-hidden="true" focusable="false"><use th:href="@{|/img/icones.svg#${nome}|}"></use></svg>
+
+<!-- Sol ou lua. Presente no topo de todas as telas. -->
+<form th:fragment="tema" th:action="@{/tema}" method="post">
+    <input type="hidden" name="tema" th:value="${tema == 'claro'} ? 'escuro' : 'claro'">
+    <button class="redondo" th:aria-label="${tema == 'claro'} ? 'Usar tema escuro' : 'Usar tema claro'">
+        <svg th:replace="~{:: icone(${tema == 'claro'} ? 'lua' : 'sol')}"></svg>
+    </button>
+</form>
+
+<!-- Leva às conversas; o ponto aparece quando algum cliente espera resposta. -->
+<a th:fragment="sino" class="redondo" th:href="@{/painel/conversas}" hx-get="/painel/conversas/aguardando" hx-trigger="every 30s" hx-swap="outerHTML"
+   th:aria-label="${aguardando > 0} ? |Conversas: ${aguardando} esperando resposta| : 'Conversas'">
+    <svg th:replace="~{:: icone('sino')}"></svg><span class="ponto" th:if="${aguardando > 0}"></span>
+</a>
+
+<!-- Topo das telas internas: voltar, rótulo e tema. -->
+<header th:fragment="voltar(destino, rotulo)" class="topo topo-interno">
+    <a class="voltar" th:href="${destino}"><svg th:replace="~{:: icone('esquerda')}"></svg><span class="rotulo" th:text="${rotulo}"></span></a>
+    <form th:replace="~{:: tema}"></form>
+</header>
+
+<nav th:fragment="menu(ativo)" class="menu" aria-label="Principal">
+    <a th:href="@{/painel}" th:aria-current="${ativo == 'hoje'} ? 'page'"><svg th:replace="~{:: icone('relogio')}"></svg>Hoje</a>
+    <a th:href="@{/painel/agenda}" th:aria-current="${ativo == 'agenda'} ? 'page'"><svg th:replace="~{:: icone('calendario')}"></svg>Agenda</a>
+    <th:block th:if="${usuario.dono()}">
+        <a th:href="@{/painel/clientes}" th:aria-current="${ativo == 'clientes'} ? 'page'"><svg th:replace="~{:: icone('pessoa')}"></svg>Clientes</a>
+        <a th:href="@{/painel/resumo}" th:aria-current="${ativo == 'resumo'} ? 'page'"><svg th:replace="~{:: icone('barras')}"></svg>Resumo</a>
+    </th:block>
+</nav>
+
+<div th:fragment="avisos" id="aviso" aria-live="polite">
+    <p th:if="${erro}" class="aviso aviso-erro" role="alert" th:text="${erro}"></p>
+    <p th:if="${sucesso}" class="aviso aviso-ok" th:text="${sucesso}"></p>
+</div>
+
+<span th:fragment="selo(status)" class="selo" th:classappend="${#strings.toLowerCase(status)}" th:text="${@telas.situacao(status)}"></span>
+
+<!-- Concluído e Faltou. O htmx troca a página sem perder a posição da tela; sem ele, o formulário funciona igual. -->
+<form th:fragment="baixa(a)" class="baixa" th:action="@{/painel/agendamentos/{id}/concluir(id=${a.id})}" method="post"
+      hx-boost="true" hx-push-url="false" hx-swap="innerHTML show:none">
+    <button class="principal" th:unless="${a.status.name() == 'CONCLUIDO'}">Concluído</button>
+    <button th:unless="${a.status.name() == 'FALTOU'}" th:formaction="@{/painel/agendamentos/{id}/falta(id=${a.id})}">Faltou</button>
+</form>
+
+<nav th:fragment="abas(aba)" class="chips" aria-label="Ajustes">
+    <a th:href="@{/painel/ajustes}" th:aria-current="${aba == 'geral'} ? 'page'">Barbearia</a>
+    <a th:href="@{/painel/servicos}" th:aria-current="${aba == 'servicos'} ? 'page'">Serviços</a>
+    <a th:href="@{/painel/profissionais}" th:aria-current="${aba == 'profissionais'} ? 'page'">Profissionais</a>
+    <a th:href="@{/painel/conta}" th:aria-current="${aba == 'conta'} ? 'page'">Conta</a>
+</nav>
+
+</body>
+</html>

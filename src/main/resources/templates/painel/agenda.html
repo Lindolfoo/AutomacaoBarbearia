@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Agenda')}"></head>
+<body>
+<header class="topo">
+    <div><p class="rotulo" th:text="${@telas.mes(dia)}"></p><h1>Agenda</h1></div>
+    <div class="botoes-topo">
+        <form th:replace="~{fragmentos/layout :: tema}"></form>
+        <a class="botao pilula" th:href="@{/painel/bloqueios/novo(dia=${dia})}">Bloquear horário</a>
+    </div>
+</header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <nav class="dias" aria-label="Dias da semana">
+        <a th:each="d : ${dias}" th:with="extenso=${@telas.diaPorExtenso(d)}" th:href="@{/painel/agenda(dia=${d})}" th:aria-current="${d == dia} ? 'date'" th:classappend="${d == hoje} ? 'hoje'"
+           th:aria-label="${extenso}"><span th:text="${@telas.diaDaSemana(d)}"></span><b th:text="${d.dayOfMonth}"></b></a>
+    </nav>
+    <div class="legenda">
+        <span class="confirmado">Confirmou</span><span class="agendado">Aguardando</span><span class="bloqueio">Bloqueado</span>
+        <nav aria-label="Trocar de semana">
+            <a class="seta" th:href="@{/painel/agenda(dia=${dia.minusDays(7)})}" aria-label="Semana anterior"><svg th:replace="~{fragmentos/layout :: icone('esquerda')}"></svg></a>
+            <a class="seta" th:href="@{/painel/agenda(dia=${dia.plusDays(7)})}" aria-label="Próxima semana"><svg th:replace="~{fragmentos/layout :: icone('direita')}"></svg></a>
+        </nav>
+    </div>
+    <p class="vazio" th:if="${fechado}">A barbearia não abre neste dia. O horário de funcionamento fica em Ajustes.</p>
+    <div id="grade" class="rolagem" th:unless="${fechado}" th:attr="hx-get=@{/painel/agenda(dia=${dia})}" hx-trigger="every 60s" hx-select="#grade" hx-swap="outerHTML">
+        <div class="grade" th:style="|--minutos:${grade.minutos()};--colunas:${#lists.size(grade.colunas)}|">
+            <div class="horas" aria-hidden="true"><span th:each="h : ${grade.horas()}" th:style="|--inicio:${(h - grade.abre) * 60}|" th:text="${h} + 'h'"></span></div>
+            <section class="coluna" th:each="c : ${grade.colunas}">
+                <h2 class="rotulo" th:text="${c.profissional}"></h2>
+                <div class="faixa-do-dia">
+                    <th:block th:each="b : ${c.blocos}">
+                        <a th:if="${b.link}" class="bloco" th:classappend="${b.tipo}" th:href="@{${b.link}}" th:style="|--inicio:${b.inicio};--duracao:${b.duracao}|">
+                            <span th:if="${b.tipo == 'livre'}" th:text="|+ Livre ${b.hora}|"></span>
+                            <span th:unless="${b.tipo == 'livre'}"><b th:text="${b.hora}"></b> <span th:text="${b.titulo}"></span></span>
+                            <small th:if="${b.detalhe}" th:text="${b.detalhe}"></small>
+                        </a>
+                        <div th:unless="${b.link}" class="bloco" th:classappend="${b.tipo}" th:style="|--inicio:${b.inicio};--duracao:${b.duracao}|" th:text="${b.titulo}"></div>
+                    </th:block>
+                </div>
+            </section>
+            <div class="linha-agora" th:if="${grade.agora != null}" th:style="|--inicio:${grade.agora}|" aria-hidden="true"></div>
+        </div>
+    </div>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('agenda')}"></nav>
+</body>
+</html>

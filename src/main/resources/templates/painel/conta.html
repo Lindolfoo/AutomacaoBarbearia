@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Conta')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel}, 'Hoje')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <th:block th:if="${usuario.dono()}"><nav th:replace="~{fragmentos/layout :: abas('conta')}"></nav></th:block>
+    <h1>Sua conta</h1>
+    <form class="cartao pilha" th:action="@{/painel/conta/senha}" method="post">
+        <h2>Trocar senha</h2>
+        <label>Senha atual <input type="password" name="senhaAtual" autocomplete="current-password" required></label>
+        <label>Nova senha (mínimo de 8 caracteres) <input type="password" name="novaSenha" autocomplete="new-password" minlength="8" required></label>
+        <button class="principal">Trocar senha</button>
+    </form>
+    <form th:action="@{/sair}" method="post"><button class="largo">Sair</button></form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>

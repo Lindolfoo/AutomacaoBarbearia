@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Conversa')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel/conversas}, 'Conversas')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <h1 th:text="${conversa.cliente}"></h1>
+    <p class="atalhos"><span th:text="${@telas.telefone(conversa.telefone)}"></span><a th:if="${usuario.dono()}" th:href="@{/painel/clientes/{id}(id=${conversa.clienteId})}">Ver ficha</a></p>
+
+    <div class="faixa" th:if="${conversa.pausada}">
+        <p>O robô está pausado nesta conversa.</p>
+        <form th:action="@{/painel/conversas/{id}/retomar(id=${conversa.id})}" method="post"><button>Devolver ao robô</button></form>
+    </div>
+
+    <form th:if="${conversa.janelaAberta}" class="resposta" th:action="@{/painel/conversas/{id}/responder(id=${conversa.id})}" method="post">
+        <label class="oculto" for="texto">Mensagem</label>
+        <textarea id="texto" name="texto" rows="2" maxlength="4000" placeholder="Escreva para o cliente" required></textarea>
+        <button class="principal">Enviar</button>
+    </form>
+    <p class="vazio" th:unless="${conversa.janelaAberta}">O WhatsApp só permite responder por aqui até 24 h depois da última mensagem do cliente.
+        <a th:if="${conversa.telefone}" th:href="|https://wa.me/${conversa.telefone}|" target="_blank" rel="noopener noreferrer">Chamar pelo seu WhatsApp</a></p>
+
+    <section class="baloes" th:fragment="mensagens" th:attr="hx-get=@{/painel/conversas/{id}/mensagens(id=${conversa.id})}"
+             hx-trigger="every 5s" hx-swap="outerHTML">
+        <div th:each="m : ${mensagens}" class="balao" th:classappend="${m.doCliente} ? 'cliente' : 'nossa'">
+            <p th:text="${m.conteudo}"></p>
+            <small><span th:text="${@telas.diaEHora(m.enviadaEm, barbearia)}"></span><b th:if="${m.falhou}"> · não enviada</b></small>
+        </div>
+    </section>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>
