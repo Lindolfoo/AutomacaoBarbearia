@@ -64,6 +64,14 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     long countByClienteIdAndStatus(long clienteId, StatusAgendamento status);
 
     @Query("""
+            select a from Agendamento a
+            where a.profissional.id = :profissionalId and a.inicio > :agora
+              and a.status in (com.henrique.barbearia.agenda.StatusAgendamento.AGENDADO,
+                               com.henrique.barbearia.agenda.StatusAgendamento.CONFIRMADO)
+            """)
+    List<Agendamento> futurosDoProfissional(long profissionalId, Instant agora);
+
+    @Query("""
             select a.inicio from Agendamento a
             where a.inicio >= :de and a.inicio < :ate and a.status = com.henrique.barbearia.agenda.StatusAgendamento.CONCLUIDO
             """)

@@ -14,6 +14,7 @@ public class Profissional extends EntidadeDoTenant {
 
     private String nome;
     private boolean ativo = true;
+    private boolean horarioProprio;
 
     public Profissional(String nome) {
         alterar(nome, true);
@@ -25,5 +26,9 @@ public class Profissional extends EntidadeDoTenant {
         }
         this.nome = nome.strip();
         this.ativo = ativo;
+    }
+
+    void usarHorarioProprio(boolean proprio) {
+        this.horarioProprio = proprio;
     }
 }

@@ -1,14 +1,13 @@
 package com.henrique.barbearia.agenda;
 
-import com.henrique.barbearia.core.barbearia.Barbearia;
 import com.henrique.barbearia.core.barbearia.BarbeariaService;
-import com.henrique.barbearia.core.barbearia.HorarioFuncionamento;
+import com.henrique.barbearia.core.barbearia.Expediente;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -46,6 +45,7 @@ public class DisponibilidadeService {
     private static final int MINUTOS_DE_ARREDONDAMENTO = 5;
 
     private final BarbeariaService barbearias;
+    private final ExpedienteService expedientes;
     private final ServicoRepository servicos;
     private final ProfissionalRepository profissionais;
     private final AgendamentoRepository agendamentos;
@@ -69,10 +69,12 @@ public class DisponibilidadeService {
             return List.of();
         }
         var barbearia = barbearias.atual();
-        var turnos = turnos(barbearia, dia, dia.plusDays(1));
+        var ativos = profissionais.findByAtivoTrueOrderById();
+        var semanas = expedientes.semanas(ativos);
         var ocupados = ocupados(barbearia.fuso(), null, dia, dia.plusDays(1));
-        return profissionais.findByAtivoTrueOrderById().stream()
-                .flatMap(p -> CalculadoraDisponibilidade.periodosLivres(turnos, minimo.get(),
+        return ativos.stream()
+                .flatMap(p -> CalculadoraDisponibilidade.periodosLivres(
+                                turnos(semanas.get(p.getId()), barbearia.fuso(), dia, dia.plusDays(1)), minimo.get(),
                                 ocupados.getOrDefault(p.getId(), List.of()), proximoHorarioRedondo()).stream()
                         .map(i -> new PeriodoLivre(p.getId(), p.getNome(), i.inicio(), i.fim())))
                 .sorted(Comparator.comparing(PeriodoLivre::inicio))
@@ -115,11 +117,12 @@ public class DisponibilidadeService {
     Map<Long, List<Instant>> livres(List<Profissional> candidatos, Duration duracao, Long ignorarAgendamentoId,
                                     LocalDate de, LocalDate ate) {
         var barbearia = barbearias.atual();
-        var turnos = turnos(barbearia, de, ate);
+        var semanas = expedientes.semanas(candidatos);
         var ocupados = ocupados(barbearia.fuso(), ignorarAgendamentoId, de, ate);
         var livres = new HashMap<Long, List<Instant>>();
         for (var profissional : candidatos) {
-            livres.put(profissional.getId(), CalculadoraDisponibilidade.horariosLivres(turnos, duracao,
+            livres.put(profissional.getId(), CalculadoraDisponibilidade.horariosLivres(
+                    turnos(semanas.get(profissional.getId()), barbearia.fuso(), de, ate), duracao,
                     barbearia.passoAgenda(), ocupados.getOrDefault(profissional.getId(), List.of()), clock.instant()));
         }
         return livres;
@@ -142,27 +145,7 @@ public class DisponibilidadeService {
         return ocupados;
     }
 
-    private List<Intervalo> turnos(Barbearia barbearia, LocalDate de, LocalDate ate) {
-        var funcionamento = barbearias.funcionamento();
-        var turnos = new ArrayList<Intervalo>();
-        de.datesUntil(ate).forEach(dia -> {
-            var horario = funcionamento.get(dia.getDayOfWeek());
-            if (horario != null) {
-                turnos.addAll(turnosDoDia(horario, dia, barbearia.fuso()));
-            }
-        });
-        return turnos;
-    }
-
-    private static List<Intervalo> turnosDoDia(HorarioFuncionamento h, LocalDate dia, ZoneId fuso) {
-        if (h.getIntervaloInicio() == null) {
-            return List.of(turno(dia, h.getAbre(), h.getFecha(), fuso));
-        }
-        return List.of(turno(dia, h.getAbre(), h.getIntervaloInicio(), fuso),
-                turno(dia, h.getIntervaloFim(), h.getFecha(), fuso));
-    }
-
-    private static Intervalo turno(LocalDate dia, LocalTime de, LocalTime ate, ZoneId fuso) {
-        return new Intervalo(dia.atTime(de).atZone(fuso).toInstant(), dia.atTime(ate).atZone(fuso).toInstant());
+    private static List<Intervalo> turnos(Map<DayOfWeek, Expediente> semana, ZoneId fuso, LocalDate de, LocalDate ate) {
+        return de.datesUntil(ate).flatMap(dia -> ExpedienteService.turnos(semana, dia, fuso).stream()).toList();
     }
 }

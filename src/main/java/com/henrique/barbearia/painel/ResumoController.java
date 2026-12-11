@@ -42,7 +42,7 @@ class ResumoController {
     private List<Barra> barras(RelatorioSemanal r) {
         var porDia = r.concluidosPorDia();
         long maior = porDia.values().stream().mapToLong(Long::longValue).max().orElse(0);
-        boolean domingo = porDia.containsKey(r.fim()) || barbearias.funcionamento().containsKey(DayOfWeek.SUNDAY);
+        boolean domingo = porDia.containsKey(r.fim()) || barbearias.expedientes().containsKey(DayOfWeek.SUNDAY);
         return r.inicio().datesUntil(domingo ? r.fim().plusDays(1) : r.fim()).map(d -> {
             long total = porDia.getOrDefault(d, 0L);
             return new Barra(d, total, maior == 0 ? 0 : 100 * total / maior, maior > 0 && total == maior);

@@ -10,8 +10,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.henrique.barbearia.agenda.AgendamentoView;
 import com.henrique.barbearia.agenda.CatalogoService;
+import com.henrique.barbearia.agenda.ExpedienteService;
 import com.henrique.barbearia.agenda.HorarioIndisponivelException;
 import com.henrique.barbearia.agenda.StatusAgendamento;
+import com.henrique.barbearia.core.barbearia.BarbeariaService.DiaDeFuncionamento;
 import com.henrique.barbearia.mensageria.conversa.ConversaService;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import com.henrique.barbearia.shared.RegraDeNegocioException;
@@ -19,8 +21,10 @@ import com.henrique.barbearia.suporte.BaseDeIntegracao;
 import com.henrique.barbearia.suporte.Loja;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +37,7 @@ class IsolamentoEntreBarbeariasTest extends BaseDeIntegracao {
     @Autowired EntityManager em;
     @Autowired CatalogoService catalogo;
     @Autowired ConversaService conversas;
+    @Autowired ExpedienteService expedientes;
 
     private Loja a;
     private Loja b;
@@ -86,6 +91,8 @@ class IsolamentoEntreBarbeariasTest extends BaseDeIntegracao {
         naoEncontrado(() -> catalogo.alterarServico(b.corte(), "X", 30, BigDecimal.ONE, true));
         naoEncontrado(() -> catalogo.alterarProfissional(b.ana(), "X", true));
         naoEncontrado(() -> conversas.pausar(conversaB));
+        naoEncontrado(() -> catalogo.profissional(b.ana()));
+        naoEncontrado(() -> expedientes.alterar(b.beto(), false, List.of()));
         assertThatThrownBy(() -> agendar(a, clienteA, b.corte(), a.ana(), marco(4, 10, 0)))
                 .isInstanceOf(RegraDeNegocioException.class);
         assertThatThrownBy(() -> agendar(a, clienteA, a.corte(), b.ana(), marco(4, 10, 0)))
@@ -169,6 +176,8 @@ class IsolamentoEntreBarbeariasTest extends BaseDeIntegracao {
         contato.digita("oi");
         var agendamento = agendar(loja, id("cliente", loja), loja.corte(), loja.ana(), marco(3, 10, 0));
         executarEm(loja, () -> agenda.bloquear(loja.ana(), marco(5, 9, 0), marco(5, 12, 0), "Folga"));
+        executarEm(loja, () -> expedientes.alterar(loja.beto(), true, List.of(
+                new DiaDeFuncionamento(DayOfWeek.MONDAY, true, LocalTime.of(9, 0), LocalTime.of(12, 0), null, null))));
         executarEm(loja, () -> agenda.registrarLembreteEnviado(agendamento.id()));
         aguardarProcessamento();
         return agendamento;

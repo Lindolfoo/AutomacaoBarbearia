@@ -7,11 +7,12 @@
     <div th:replace="~{fragmentos/layout :: avisos}"></div>
     <nav th:replace="~{fragmentos/layout :: abas('profissionais')}"></nav>
     <h1>Profissionais</h1>
-    <form th:each="p : ${profissionais}" class="cartao cadastro" th:classappend="${p.ativo} ? '' : 'inativo'" th:action="@{/painel/profissionais/{id}(id=${p.id})}" method="post">
-        <label class="largo">Nome <input name="nome" th:value="${p.nome}" maxlength="60" required></label>
-        <label class="marcar"><input type="checkbox" name="ativo" value="true" th:checked="${p.ativo}"> Recebe agendamentos</label>
-        <button>Salvar</button>
-    </form>
+    <ul class="linhas cartao" th:unless="${#lists.isEmpty(profissionais)}">
+        <li th:each="p : ${profissionais}"><a th:href="@{/painel/profissionais/{id}(id=${p.id})}">
+            <span class="quem"><b th:text="${p.nome}"></b><small th:text="${p.horarioProprio} ? 'Horário próprio' : 'Segue o horário da barbearia'"></small></span>
+            <span class="selo" th:unless="${p.ativo}">Desativado</span>
+        </a></li>
+    </ul>
     <form class="cartao cadastro novo" th:action="@{/painel/profissionais}" method="post">
         <h2 class="largo">Novo profissional</h2>
         <label class="largo">Nome <input name="nome" maxlength="60" required></label>
