@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" data-tema="claro">
+<head th:replace="~{fragmentos/layout :: cabeca('Simulador do WhatsApp')}"></head>
+<body>
+<link rel="stylesheet" th:href="@{/css/simulador.css}">
+<header class="barra">
+    <span class="foto" aria-hidden="true" th:text="${#strings.substring(nome, 0, 1)}"></span>
+    <p><b th:text="${nome}"></b><br><small>simulador do WhatsApp</small></p>
+    <a th:href="@{/painel}" target="_blank">Painel</a>
+</header>
+<form method="get" class="quem-sou">
+    <label>Você é <input name="telefone" inputmode="tel" th:value="${telefone}"></label><button>Trocar</button>
+</form>
+<section id="baloes" class="baloes" th:fragment="mensagens" th:attr="hx-get=@{/dev/simulador/mensagens(telefone=${telefone})}"
+         hx-trigger="every 2s" hx-swap="outerHTML scroll:bottom">
+    <p class="vazio" th:if="${#lists.isEmpty(baloes)}">Mande um "oi" para começar.</p>
+    <div th:each="b : ${baloes}" class="balao" th:classappend="${b.doCliente} ? 'nossa' : 'cliente'">
+        <p th:text="${b.texto}"></p>
+        <form th:each="o : ${b.opcoes}" th:action="@{/dev/simulador}" method="post" th:attr="hx-post=@{/dev/simulador}" hx-target="#baloes" hx-swap="outerHTML scroll:bottom">
+            <input type="hidden" name="telefone" th:value="${telefone}">
+            <input type="hidden" name="texto" th:value="${o.titulo}">
+            <input type="hidden" name="acao" th:value="${o.id}">
+            <button><span th:text="${o.titulo}"></span><small th:text="${o.descricao}"></small></button>
+        </form>
+    </div>
+    <!-- Depois de enviar, devolve o campo de texto vazio. -->
+    <input th:if="${enviou}" id="texto" name="texto" placeholder="Mensagem" autocomplete="off" required hx-swap-oob="true">
+</section>
+<form class="resposta" th:action="@{/dev/simulador}" method="post" hx-post="/dev/simulador" hx-target="#baloes" hx-swap="outerHTML scroll:bottom">
+    <input type="hidden" name="telefone" th:value="${telefone}">
+    <label class="oculto" for="texto">Mensagem</label>
+    <input id="texto" name="texto" placeholder="Mensagem" autocomplete="off" required>
+    <button aria-label="Enviar"><svg th:replace="~{fragmentos/layout :: icone('enviar')}"></svg></button>
+</form>
+</body>
+</html>
