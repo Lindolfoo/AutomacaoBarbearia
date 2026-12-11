@@ -14,6 +14,18 @@ spring:
       date: iso
       time: iso
       date-time: iso
+  mail: # só para "esqueci minha senha"; sem SMTP_HOST, o link não aparece no login
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORTA:587}
+    username: ${SMTP_USUARIO:}
+    password: ${SMTP_SENHA:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   lifecycle:
     timeout-per-shutdown-phase: 30s
 
@@ -31,6 +43,9 @@ server:
   forward-headers-strategy: native
 
 management:
+  health:
+    mail:
+      enabled: false # o painel funciona sem e-mail
   endpoints:
     web:
       exposure:
@@ -44,6 +59,11 @@ springdoc:
 
 app:
   fuso-horario: America/Sao_Paulo
+  # Base dos links enviados por e-mail. Nunca vem da requisição, que pode ter o endereço forjado.
+  url-publica: ${URL_PUBLICA:http://localhost:8080}
+  email:
+    remetente: ${EMAIL_REMETENTE:}
+    somente-no-log: false
   contato-privacidade: ${CONTATO_PRIVACIDADE:}   # aparece em /privacidade
   seguranca:
     # Sem valor padrão de propósito: a aplicação não sobe sem um segredo próprio.

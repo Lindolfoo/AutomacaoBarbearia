@@ -24,6 +24,11 @@ class ConfiguracaoDeTeste {
         return new ProvedorFalso();
     }
 
+    @Bean
+    CorreioFalso correioFalso() {
+        return new CorreioFalso();
+    }
+
     /** Conta as tarefas do executor real, para o teste saber quando tudo que é assíncrono já terminou. */
     @Bean
     static BeanPostProcessor contadorDeTarefas() {

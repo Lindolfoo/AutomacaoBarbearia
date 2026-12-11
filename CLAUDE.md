@@ -25,7 +25,7 @@ docker compose up -d                                        # PostgreSQL local
 
 | Pacote | Responsabilidade |
 |---|---|
-| `core` | barbearia, usuário, cliente, segurança (JWT), isolamento por tenant |
+| `core` | barbearia, usuário, cliente, segurança (JWT), e-mail, isolamento por tenant |
 | `agenda` | serviços, profissionais (horário, serviços que fazem), agendamentos, bloqueios, horários livres, avisos, relatório |
 | `mensageria` | webhook, envio pela Graph API, conversa e máquina de estados |
 | `agendador` | jobs de lembrete, reativação e retomada de conversas pausadas |
@@ -71,6 +71,7 @@ necessariamente na ordem de chegada.
 
 **Segurança**
 - Segredos só em variáveis de ambiente. Não registre em log telefone, conteúdo de mensagem ou token.
+- Endereços em links de e-mail vêm de `app.url-publica`, nunca da requisição.
 - O barbeiro (`Papel.PROFISSIONAL`) não vê faturamento, clientes nem cadastros. Desativar o profissional apaga o login dele.
 - Formulários do painel usam `th:action` (inclui o token CSRF). Nada de JavaScript inline (CSP).
 

@@ -18,6 +18,12 @@ services:
       META_TOKEN: ${META_TOKEN:?preencha no .env}
       META_APP_SECRET: ${META_APP_SECRET:?preencha no .env}
       META_TOKEN_VERIFICACAO: ${META_TOKEN_VERIFICACAO:?preencha no .env}
+      URL_PUBLICA: https://${DOMINIO:?preencha no .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORTA: ${SMTP_PORTA:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_SENHA: ${SMTP_SENHA:-}
+      EMAIL_REMETENTE: ${EMAIL_REMETENTE:-}
       CONTATO_PRIVACIDADE: ${CONTATO_PRIVACIDADE:-}
       CADASTRO_EMAIL: ${CADASTRO_EMAIL:-}
       CADASTRO_SENHA: ${CADASTRO_SENHA:-}

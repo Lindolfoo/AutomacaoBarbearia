@@ -36,6 +36,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 @Configuration
 public class SegurancaConfig {
@@ -85,10 +86,12 @@ public class SegurancaConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
-                .headers(h -> h.contentSecurityPolicy(p -> p.policyDirectives(POLITICA_DE_CONTEUDO)))
+                .headers(h -> h.contentSecurityPolicy(p -> p.policyDirectives(POLITICA_DE_CONTEUDO))
+                        // O painel usa o Referer para voltar à tela anterior; outros sites nunca o recebem.
+                        .referrerPolicy(r -> r.policy(ReferrerPolicy.SAME_ORIGIN)))
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
-                        .requestMatchers("/login", "/tema", "/privacidade", "/css/**", "/fonts/**", "/img/**", "/js/**", "/webjars/**", "/error",
+                        .requestMatchers("/login", "/esqueci-senha", "/nova-senha", "/tema", "/privacidade", "/css/**", "/fonts/**", "/img/**", "/js/**", "/webjars/**", "/error",
                                 "/actuator/health", "/favicon.ico").permitAll()
                         // Só existem no perfil dev ou com SWAGGER_ATIVO=true.
                         .requestMatchers("/dev/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
@@ -111,7 +114,8 @@ public class SegurancaConfig {
 
     @Bean
     FilterRegistrationBean<LimiteDeRequisicoesFilter> limiteLogin(SegurancaProperties propriedades) {
-        return limite("limiteLogin", propriedades.limiteLoginPorMinuto(), "/login", "/api/auth/login");
+        return limite("limiteLogin", propriedades.limiteLoginPorMinuto(), "/login", "/api/auth/login",
+                "/esqueci-senha", "/nova-senha");
     }
 
     @Bean

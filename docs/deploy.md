@@ -26,7 +26,10 @@ Ou pelo GitHub, em *Actions > Deploy > Run workflow*, depois de cadastrar os seg
 [deploy.yml](../.github/workflows/deploy.yml). Nesse caso a VPS baixa a imagem do GitHub: se o pacote for
 privado, faça `docker login ghcr.io` nela uma vez.
 
-## Se o dono esquecer a senha
+## Se alguém esquecer a senha
+
+Um barbeiro: o dono cria outra em *Ajustes > Profissionais*. O dono: pelo link *Esqueci minha senha*, se as variáveis
+`SMTP_*` e `EMAIL_REMETENTE` estiverem preenchidas. Sem e-mail configurado, só pelo servidor:
 
 ```bash
 docker compose -f docker-compose.prod.yml exec postgres psql -U barbearia \
@@ -54,6 +57,7 @@ Cadastre `https://SEU-DOMINIO/actuator/health` no UptimeRobot.
 ## Antes de atender uma barbearia de verdade
 
 - [ ] Contrato simples: a barbearia é **controladora** dos dados e você é **operador** (LGPD).
-- [ ] Os quatro modelos de mensagem aprovados pela Meta.
+- [ ] `/privacidade` lida e aprovada por quem responde pelos dados, com `CONTATO_PRIVACIDADE` preenchido.
+- [ ] Os modelos de mensagem aprovados pela Meta.
 - [ ] Um backup restaurado com sucesso.
 - [ ] Um agendamento, um cancelamento e um lembrete testados com o número real.

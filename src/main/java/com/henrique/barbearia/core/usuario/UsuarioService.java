@@ -77,6 +77,12 @@ public class UsuarioService {
         usuarios.save(Usuario.doProfissional(profissionalId, nome, endereco, codificar(senha), clock.instant()));
     }
 
+    /** Para quem provou ser o dono do e-mail pelo link recebido. */
+    @Transactional
+    public void redefinirSenha(long usuarioId, String novaSenha) {
+        usuarios.findById(usuarioId).orElseThrow().trocarSenha(codificar(novaSenha), clock.instant());
+    }
+
     /** O dono define uma senha nova para o barbeiro que esqueceu a dele. Derruba as sessões abertas. */
     @Transactional
     public void redefinirSenhaDoProfissional(long profissionalId, String novaSenha) {

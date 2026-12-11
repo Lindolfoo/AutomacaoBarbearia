@@ -5,12 +5,13 @@
 <header class="topo topo-interno"><span></span><form th:replace="~{fragmentos/layout :: tema}"></form></header>
 <main>
     <h1>Painel da barbearia</h1>
-    <p th:if="${erro}" class="aviso aviso-erro" role="alert" th:text="${erro}"></p>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
     <form th:action="@{/login}" method="post" class="pilha">
         <label>E-mail <input type="email" name="email" th:value="${email}" autocomplete="username" required autofocus></label>
         <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
         <button class="principal">Entrar</button>
     </form>
+    <p class="rodape" th:if="${recuperarSenha}"><a th:href="@{/esqueci-senha}">Esqueci minha senha</a></p>
     <p class="rodape"><a th:href="@{/privacidade}">Privacidade</a></p>
 </main>
 </body>
