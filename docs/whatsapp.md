@@ -19,7 +19,9 @@ Antes de mexer no número real da barbearia, faça tudo com o **número de teste
 3. Em *Configurações do app > Básico*, copie a **Chave secreta** para `META_APP_SECRET`.
 4. Em *Configurações do negócio > Usuários do sistema*, crie um usuário, dê acesso ao app e à conta do WhatsApp
    e gere um token permanente com `whatsapp_business_messaging` e `whatsapp_business_management`. É o `META_TOKEN`.
-5. Com a aplicação no ar, em *WhatsApp > Configuração > Webhook*:
+5. Ainda em *Básico*, informe `https://SEU-DOMINIO/privacidade` como URL da **Política de Privacidade** e
+   `https://SEU-DOMINIO/privacidade#apagar` em **Exclusão de dados do usuário**.
+6. Com a aplicação no ar, em *WhatsApp > Configuração > Webhook*:
    - URL: `https://SEU-DOMINIO/webhook/whatsapp`
    - Token de verificação: o mesmo valor de `META_TOKEN_VERIFICACAO`
    - Assine o campo **messages**.

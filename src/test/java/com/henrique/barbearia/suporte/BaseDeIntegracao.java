@@ -48,6 +48,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 @SpringBootTest(properties = {
         "app.agendador.ativo=false",
+        "app.contato-privacidade=(11) 90000-1234",
         "app.seguranca.jwt-segredo=" + BaseDeIntegracao.JWT_SEGREDO,
         "app.whatsapp.provedor=falso",
         "app.whatsapp.token=token-de-teste",

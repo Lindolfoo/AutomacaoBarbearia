@@ -88,7 +88,7 @@ public class SegurancaConfig {
                 .headers(h -> h.contentSecurityPolicy(p -> p.policyDirectives(POLITICA_DE_CONTEUDO)))
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
-                        .requestMatchers("/login", "/tema", "/css/**", "/fonts/**", "/img/**", "/js/**", "/webjars/**", "/error",
+                        .requestMatchers("/login", "/tema", "/privacidade", "/css/**", "/fonts/**", "/img/**", "/js/**", "/webjars/**", "/error",
                                 "/actuator/health", "/favicon.ico").permitAll()
                         // Só existem no perfil dev ou com SWAGGER_ATIVO=true.
                         .requestMatchers("/dev/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()

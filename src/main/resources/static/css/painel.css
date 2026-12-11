@@ -246,3 +246,11 @@ main > h2:not(.secao) { margin: 24px 0 12px; }
     .funcionamento fieldset { grid-template-columns: repeat(4, 1fr); }
     .funcionamento legend { grid-column: 1 / -1; }
 }
+
+/* Página de privacidade e rodapé do login */
+.leitura h2 { margin: 24px 0 6px; }
+.leitura p + p { margin-top: 10px; }
+.leitura ul { list-style: disc; padding-left: 20px; }
+.leitura li { margin: 4px 0; }
+.rodape { margin-top: 12px; text-align: center; }
+.rodape a { display: inline-block; padding: 12px; }

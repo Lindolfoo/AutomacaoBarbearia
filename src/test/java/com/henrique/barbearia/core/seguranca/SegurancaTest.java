@@ -178,6 +178,15 @@ class SegurancaTest extends BaseDeIntegracao {
     }
 
     @Test
+    void paginaDePrivacidadeEPublicaEExplicaComoApagarOsDados() throws Exception {
+        var visitante = novoNavegador();
+        assertThat(visitante.abrir("/login").getContentAsString()).contains("href=\"/privacidade\"");
+        assertThat(visitante.texto("/privacidade"))
+                .contains("apagar seus dados", "Envie atendente", "fale com quem mantém o sistema: (11) 90000-1234");
+        assertThat(visitante.enviar("/tema", "tema", "claro").getRedirectedUrl()).isEqualTo("/privacidade");
+    }
+
+    @Test
     void limitaTentativasDeLoginPorIp() throws Exception {
         var atacante = novoNavegador();
         atacante.abrir("/login");
