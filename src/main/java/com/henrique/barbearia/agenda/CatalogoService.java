@@ -35,6 +35,11 @@ public class CatalogoService {
     }
 
     @Transactional(readOnly = true)
+    public Profissional profissional(long id) {
+        return profissionais.findById(id).orElseThrow(() -> new NaoEncontradoException("Profissional não encontrado."));
+    }
+
+    @Transactional(readOnly = true)
     public List<Profissional> profissionaisAtivos() {
         return profissionais.findByAtivoTrueOrderById();
     }
@@ -48,8 +53,8 @@ public class CatalogoService {
                 .alterar(nome, duracaoMin, preco, ativo);
     }
 
-    public void criarProfissional(String nome) {
-        profissionais.save(new Profissional(nome));
+    public Profissional criarProfissional(String nome) {
+        return profissionais.save(new Profissional(nome));
     }
 
     /** @return quantos horários futuros ele ainda tem; desativar não os cancela */

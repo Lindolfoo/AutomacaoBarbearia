@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Profissional')}"></head>
+<body>
+<header th:replace="~{fragmentos/layout :: voltar(@{/painel/profissionais}, 'Profissionais')}"></header>
+<main>
+    <div th:replace="~{fragmentos/layout :: avisos}"></div>
+    <h1 th:text="${p.nome}"></h1>
+    <form class="cartao pilha" th:action="@{/painel/profissionais/{id}(id=${p.id})}" method="post">
+        <label>Nome <input name="nome" th:value="${p.nome}" maxlength="60" required></label>
+        <label class="marcar"><input type="checkbox" name="ativo" value="true" th:checked="${p.ativo}"> Recebe agendamentos</label>
+        <button class="principal">Salvar</button>
+    </form>
+
+    <h2>Horário de trabalho</h2>
+    <form class="cartao funcionamento escolha" th:action="@{/painel/profissionais/{id}/horario(id=${p.id})}" method="post">
+        <label class="marcar"><input type="radio" name="proprio" value="false" th:checked="${!p.horarioProprio}"> Igual ao da barbearia</label>
+        <label class="marcar"><input type="radio" name="proprio" value="true" th:checked="${p.horarioProprio}"> Horário próprio</label>
+        <div class="detalhes">
+            <p>Desmarque os dias de folga. O robô só oferece horários dentro do funcionamento da barbearia.</p>
+            <div th:replace="~{fragmentos/layout :: dias-de-trabalho}"></div>
+        </div>
+        <button class="principal">Salvar horário</button>
+    </form>
+</main>
+<nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
+</body>
+</html>

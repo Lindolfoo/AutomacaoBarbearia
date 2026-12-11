@@ -131,7 +131,7 @@ class PainelTest extends BaseDeIntegracao {
         campos[1] = "Fábio";
         campos[11] = "10:30";
         assertThat(navegador.enviarHtmx("/painel/encaixe", campos).getContentAsString())
-                .contains("Ana já está ocupado nesse horário. Barba leva 60 minutos.");
+                .contains("Ana já tem compromisso nesse horário. Barba leva 60 minutos.");
         assertThat(em(loja, () -> clientes.buscar("Fábio"))).as("cadastro desfeito").isEmpty();
         campos[9] = "2026-03-02";
         assertThat(navegador.enviarHtmx("/painel/encaixe", campos).getContentAsString()).contains("Esse horário já passou.");
@@ -315,12 +315,11 @@ class PainelTest extends BaseDeIntegracao {
 
         navegador.abrir("/painel/profissionais");
         navegador.enviar("/painel/profissionais/" + loja.ana(), "nome", "Ana");
-        assertThat(navegador.abrir("/painel/profissionais").getContentAsString()).contains("ainda tem 1 horário(s)");
+        assertThat(texto("/painel/profissionais/" + loja.ana())).contains("Ainda há 1 horário(s)");
         assertThat(agendamento(loja, passado).pendente()).isTrue();
 
         navegador.enviar("/painel/profissionais/" + loja.beto(), "nome", "Beto");
-        assertThat(navegador.abrir("/painel/profissionais").getContentAsString())
-                .contains("Alterações salvas.").doesNotContain("ainda tem");
+        assertThat(texto("/painel/profissionais/" + loja.beto())).contains("Alterações salvas.").doesNotContain("Ainda há");
     }
 
     @Test
@@ -354,10 +353,8 @@ class PainelTest extends BaseDeIntegracao {
                 "passoAgendaMin", "30", "diasReativacao", "30", "horasPausaHumano", "12");
     }
 
-    /** O que se lê na tela, sem marcação. */
     private String texto(String url) throws Exception {
-        return navegador.abrir(url).getContentAsString().replaceAll("(?s)<(head|svg).*?</\\1>|<!--.*?-->|<[^>]+>", " ")
-                .replace("&amp;", "&").replace('\u00a0', ' ').replaceAll("\\s+", " ");
+        return navegador.texto(url);
     }
 
     private static String trecho(String html, String expressao) {

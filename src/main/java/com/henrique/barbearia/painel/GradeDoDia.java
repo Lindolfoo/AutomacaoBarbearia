@@ -5,7 +5,7 @@ import com.henrique.barbearia.agenda.ConsultaAgendaService.BloqueioView;
 import com.henrique.barbearia.agenda.DisponibilidadeService.PeriodoLivre;
 import com.henrique.barbearia.agenda.Profissional;
 import com.henrique.barbearia.agenda.StatusAgendamento;
-import com.henrique.barbearia.core.barbearia.HorarioFuncionamento;
+import com.henrique.barbearia.core.barbearia.Expediente;
 import com.henrique.barbearia.shared.Formatos;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -41,8 +41,13 @@ record GradeDoDia(int abre, int fecha, List<Coluna> colunas, Integer agora) {
     record Bloco(String tipo, int inicio, int duracao, String hora, String titulo, String detalhe, String link) {
     }
 
-    /** O que a grade mostra, já carregado do banco. */
-    record Conteudo(HorarioFuncionamento expediente, List<Profissional> profissionais,
+    /**
+     * O que a grade mostra, já carregado do banco.
+     *
+     * @param expediente da barbearia neste dia; nulo = fechada
+     * @param trabalham  horário de cada profissional neste dia; nulo = folga
+     */
+    record Conteudo(Expediente expediente, Map<Long, Expediente> trabalham, List<Profissional> profissionais,
                     List<AgendamentoView> agendamentos, List<BloqueioView> bloqueios, List<PeriodoLivre> livres) {
     }
 
@@ -62,11 +67,9 @@ record GradeDoDia(int abre, int fecha, List<Coluna> colunas, Integer agora) {
         c.agendamentos().forEach(a -> colunas.computeIfAbsent(a.profissionalId(),
                 id -> new Coluna(id, a.profissional(), new ArrayList<>())));
 
-        if (c.expediente() != null && c.expediente().getIntervaloInicio() != null) {
-            int de = regua.minuto(c.expediente().getIntervaloInicio());
-            int ate = regua.minuto(c.expediente().getIntervaloFim());
-            colunas.values().forEach(coluna ->
-                    coluna.blocos().add(new Bloco("intervalo", de, ate - de, "", "Intervalo", null, null)));
+        if (c.expediente() != null) {
+            c.profissionais().forEach(p -> horasSemAtender(regua, c.trabalham().get(p.getId()))
+                    .forEach(b -> adicionar(colunas, p.getId(), b)));
         }
         for (var b : c.bloqueios()) {
             adicionar(colunas, b.profissionalId(), regua.bloco("bloqueio", b.inicio(), b.fim(), "",
@@ -84,6 +87,24 @@ record GradeDoDia(int abre, int fecha, List<Coluna> colunas, Integer agora) {
                     "/painel/agendamentos/" + a.id()));
         }
         return new GradeDoDia(regua.abre(), regua.fecha(), List.copyOf(colunas.values()), regua.linhaDoAgora(agora));
+    }
+
+    /** @param e nulo = folga */
+    private static List<Bloco> horasSemAtender(Regua regua, Expediente e) {
+        int fim = (regua.fecha() - regua.abre()) * 60;
+        if (e == null) {
+            return List.of(semAtender(0, fim, "Folga"));
+        }
+        var blocos = new ArrayList<>(List.of(semAtender(0, regua.minuto(e.abre()), "Fora do horário"),
+                semAtender(regua.minuto(e.fecha()), fim, "Fora do horário")));
+        if (e.intervaloInicio() != null) {
+            blocos.add(semAtender(regua.minuto(e.intervaloInicio()), regua.minuto(e.intervaloFim()), "Intervalo"));
+        }
+        return blocos;
+    }
+
+    private static Bloco semAtender(int de, int ate, String titulo) {
+        return new Bloco("intervalo", de, ate - de, "", titulo, null, null);
     }
 
     private static String detalhe(AgendamentoView a, boolean atual, Instant agora) {
@@ -110,8 +131,8 @@ record GradeDoDia(int abre, int fecha, List<Coluna> colunas, Integer agora) {
         static Regua para(LocalDate dia, ZoneId fuso, Conteudo c) {
             var diaInteiro = new Regua(dia, fuso, 0, 24);
             var e = c.expediente();
-            int inicio = e == null ? 9 * 60 : diaInteiro.minuto(e.getAbre());
-            int fim = e == null ? 18 * 60 : diaInteiro.minuto(e.getFecha());
+            int inicio = e == null ? 9 * 60 : diaInteiro.minuto(e.abre());
+            int fim = e == null ? 18 * 60 : diaInteiro.minuto(e.fecha());
             for (var a : c.agendamentos()) {
                 inicio = Math.min(inicio, diaInteiro.minuto(a.inicio()));
                 fim = Math.max(fim, diaInteiro.minuto(a.fim()));

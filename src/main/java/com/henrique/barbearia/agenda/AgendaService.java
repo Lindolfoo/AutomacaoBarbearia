@@ -80,7 +80,7 @@ public class AgendaService {
                 .orElseThrow(() -> new RegraDeNegocioException("Escolha um profissional ativo."));
         var horario = Intervalo.de(inicio, servico.duracao());
         if (ocupado(profissionalId, horario)) {
-            throw new RegraDeNegocioException(profissional.getNome() + " já está ocupado nesse horário. "
+            throw new RegraDeNegocioException(profissional.getNome() + " já tem compromisso nesse horário. "
                     + servico.getNome() + " leva " + servico.duracao().toMinutes() + " minutos.");
         }
         var agendamento = agendamentos.saveAndFlush(

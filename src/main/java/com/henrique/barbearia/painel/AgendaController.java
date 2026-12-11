@@ -4,8 +4,10 @@ import com.henrique.barbearia.agenda.AgendaService;
 import com.henrique.barbearia.agenda.CatalogoService;
 import com.henrique.barbearia.agenda.ConsultaAgendaService;
 import com.henrique.barbearia.agenda.DisponibilidadeService;
+import com.henrique.barbearia.agenda.ExpedienteService;
 import com.henrique.barbearia.agenda.StatusAgendamento;
 import com.henrique.barbearia.core.barbearia.BarbeariaService;
+import com.henrique.barbearia.core.barbearia.Expediente;
 import com.henrique.barbearia.mensageria.conversa.ConversaService;
 import com.henrique.barbearia.shared.NaoEncontradoException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +15,7 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,6 +34,7 @@ class AgendaController {
     private final AgendaService agenda;
     private final ConsultaAgendaService consulta;
     private final DisponibilidadeService disponibilidade;
+    private final ExpedienteService expedientes;
     private final CatalogoService catalogo;
     private final BarbeariaService barbearias;
     private final ConversaService conversas;
@@ -41,17 +45,20 @@ class AgendaController {
         var hoje = consulta.hoje();
         var escolhido = dia == null ? hoje : dia;
         var segunda = ConsultaAgendaService.segundaFeiraDe(escolhido);
-        var funcionamento = barbearias.funcionamento();
+        var funcionamento = barbearias.expedientes();
         boolean mostraDomingo = funcionamento.containsKey(DayOfWeek.SUNDAY) || escolhido.getDayOfWeek() == DayOfWeek.SUNDAY;
         var expediente = funcionamento.get(escolhido.getDayOfWeek());
         var agendamentos = consulta.agendamentos(escolhido, escolhido.plusDays(1));
+        var profissionais = catalogo.profissionaisAtivos();
+        var trabalham = new HashMap<Long, Expediente>();
+        expedientes.semanas(profissionais).forEach((id, semana) -> trabalham.put(id, semana.get(escolhido.getDayOfWeek())));
 
         model.addAttribute("hoje", hoje);
         model.addAttribute("dia", escolhido);
         model.addAttribute("dias", segunda.datesUntil(segunda.plusDays(mostraDomingo ? 7 : 6)).toList());
         model.addAttribute("fechado", expediente == null && agendamentos.isEmpty());
         model.addAttribute("grade", GradeDoDia.montar(escolhido, barbearias.atual().fuso(), clock.instant(),
-                new GradeDoDia.Conteudo(expediente, catalogo.profissionaisAtivos(), agendamentos,
+                new GradeDoDia.Conteudo(expediente, trabalham, profissionais, agendamentos,
                         consulta.bloqueios(escolhido, escolhido.plusDays(1)), disponibilidade.periodosLivres(escolhido))));
         return "painel/agenda";
     }

@@ -20,6 +20,10 @@ public class BarbeariaService {
     /** {@code aberto = false} remove o expediente do dia. */
     public record DiaDeFuncionamento(DayOfWeek dia, boolean aberto, LocalTime abre, LocalTime fecha,
                                      LocalTime intervaloInicio, LocalTime intervaloFim) {
+
+        public Expediente expediente() {
+            return new Expediente(abre, fecha, intervaloInicio, intervaloFim);
+        }
     }
 
     private final BarbeariaRepository barbearias;
@@ -30,8 +34,14 @@ public class BarbeariaService {
         return barbearias.findById(TenantContext.atual()).orElseThrow();
     }
 
+    /** Dia ausente = fechado. */
     @Transactional(readOnly = true)
-    public Map<DayOfWeek, HorarioFuncionamento> funcionamento() {
+    public Map<DayOfWeek, Expediente> expedientes() {
+        return horarios.findAll().stream()
+                .collect(Collectors.toMap(HorarioFuncionamento::getDiaSemana, HorarioFuncionamento::expediente));
+    }
+
+    private Map<DayOfWeek, HorarioFuncionamento> funcionamento() {
         return horarios.findAll().stream()
                 .collect(Collectors.toMap(HorarioFuncionamento::getDiaSemana, Function.identity()));
     }

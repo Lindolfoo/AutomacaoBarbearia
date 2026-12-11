@@ -18,13 +18,7 @@
     </form>
     <h2>Horário de funcionamento</h2>
     <form class="cartao funcionamento" th:action="@{/painel/ajustes/funcionamento}" method="post">
-        <fieldset th:each="d : ${dias}">
-            <legend><label class="marcar"><input type="checkbox" th:name="${d.dia + '.aberto'}" th:checked="${d.aberto}"> <span th:text="${d.nome}"></span></label></legend>
-            <label>Abre <input type="time" th:name="${d.dia + '.abre'}" th:value="${d.abre}"></label>
-            <label>Fecha <input type="time" th:name="${d.dia + '.fecha'}" th:value="${d.fecha}"></label>
-            <label>Intervalo de <input type="time" th:name="${d.dia + '.intervaloInicio'}" th:value="${d.intervaloInicio}"></label>
-            <label>até <input type="time" th:name="${d.dia + '.intervaloFim'}" th:value="${d.intervaloFim}"></label>
-        </fieldset>
+        <div th:replace="~{fragmentos/layout :: dias-de-trabalho}"></div>
         <button class="principal">Salvar horários</button>
     </form>
 </main>

@@ -226,6 +226,11 @@ main > h2:not(.secao) { margin: 24px 0 12px; }
 .funcionamento fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--borda); }
 .funcionamento legend { font-weight: 600; }
 .funcionamento > button { width: 100%; }
+.dias-de-trabalho { margin-top: 10px; }
+.escolha:has(input[value="false"]:checked) .detalhes { display: none; }
+.escolha .detalhes { margin-top: 8px; }
+.escolha > button { margin-top: 10px; }
+.funcionamento:not(.escolha) .dias-de-trabalho { margin-top: 0; }
 
 .entrada { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
 .entrada .topo { width: 100%; }

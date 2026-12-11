@@ -47,6 +47,12 @@ public class Navegador {
         return resposta;
     }
 
+    /** O que se lê na tela, sem marcação. */
+    public String texto(String url) throws Exception {
+        return abrir(url).getContentAsString().replaceAll("(?s)<(head|svg).*?</\\1>|<!--.*?-->|<[^>]+>", " ")
+                .replace("&amp;", "&").replace('\u00a0', ' ').replaceAll("\\s+", " ");
+    }
+
     /** Envia um formulário com o token CSRF da última página aberta. */
     public MockHttpServletResponse enviar(String url, String... campos) throws Exception {
         return executar(formulario(url, campos));

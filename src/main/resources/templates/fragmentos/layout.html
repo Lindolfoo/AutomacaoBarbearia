@@ -67,5 +67,16 @@
     <a th:href="@{/painel/conta}" th:aria-current="${aba == 'conta'} ? 'page'">Conta</a>
 </nav>
 
+<!-- Os sete dias da semana. Espera "dias" no modelo (ExpedienteForm). -->
+<div th:fragment="dias-de-trabalho" class="dias-de-trabalho">
+    <fieldset th:each="d : ${dias}">
+        <legend><label class="marcar"><input type="checkbox" th:name="${d.dia + '.aberto'}" th:checked="${d.aberto}"> <span th:text="${d.nome}"></span></label></legend>
+        <label>Abre <input type="time" th:name="${d.dia + '.abre'}" th:value="${d.abre}"></label>
+        <label>Fecha <input type="time" th:name="${d.dia + '.fecha'}" th:value="${d.fecha}"></label>
+        <label>Intervalo de <input type="time" th:name="${d.dia + '.intervaloInicio'}" th:value="${d.intervaloInicio}"></label>
+        <label>até <input type="time" th:name="${d.dia + '.intervaloFim'}" th:value="${d.intervaloFim}"></label>
+    </fieldset>
+</div>
+
 </body>
 </html>
