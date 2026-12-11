@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:data-tema="${tema}">
+<head th:replace="~{fragmentos/layout :: cabeca('Privacidade')}"></head>
+<body>
+<header class="topo topo-interno"><span></span><form th:replace="~{fragmentos/layout :: tema}"></form></header>
+<main class="leitura">
+    <h1>Privacidade</h1>
+    <p>Esta página explica quais dados ficam guardados quando você marca um horário pelo WhatsApp de uma barbearia que usa este sistema.</p>
+
+    <h2>Quem cuida dos seus dados</h2>
+    <p>A barbearia com quem você conversa decide como usar os seus dados. Este sistema só os guarda e usa em nome dela.</p>
+
+    <h2>O que fica guardado</h2>
+    <ul>
+        <li>Seu nome e telefone ou identificador do WhatsApp.</li>
+        <li>Os horários que você marcou, remarcou, cancelou ou perdeu, com serviço, preço e profissional.</li>
+        <li>As mensagens trocadas com a barbearia por esse número.</li>
+        <li>Preferências de atendimento anotadas pela barbearia, como o tipo de corte.</li>
+        <li>Se você aceitou ou não receber convites para voltar.</li>
+    </ul>
+
+    <h2>Para que são usados</h2>
+    <p>Para marcar o seu horário, confirmar, lembrar você na véspera e responder às suas mensagens. Convites para voltar só são enviados se você aceitar, e você pode parar quando quiser enviando <b>PARAR</b>.</p>
+
+    <h2>Com quem são compartilhados</h2>
+    <p>As mensagens passam pelo WhatsApp, da Meta. Os dados ficam em servidores contratados para manter o sistema no ar e as cópias de segurança. Eles não são vendidos nem usados para anúncios de outras empresas.</p>
+
+    <h2>Por quanto tempo</h2>
+    <p>Enquanto a barbearia usar o sistema ou até você pedir para apagar. Depois do pedido, nome, telefone, mensagens e preferências são apagados. Fica só o registro do atendimento, sem dizer de quem foi. As cópias de segurança são descartadas em cerca de 7 dias.</p>
+
+    <h2 id="apagar">Como ver, corrigir ou apagar seus dados</h2>
+    <p>Envie <b>atendente</b> no WhatsApp da barbearia e faça o pedido. A exclusão é feita pela própria barbearia, sem custo.</p>
+    <p th:unless="${#strings.isEmpty(contato)}">Se preferir, fale com quem mantém o sistema: <b th:text="${contato}"></b>.</p>
+
+    <h2>Cookies</h2>
+    <p>Este site usa apenas os cookies necessários para o acesso da barbearia ao painel e para lembrar o tema claro ou escuro.</p>
+</main>
+</body>
+</html>

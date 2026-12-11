@@ -44,6 +44,7 @@ springdoc:
 
 app:
   fuso-horario: America/Sao_Paulo
+  contato-privacidade: ${CONTATO_PRIVACIDADE:}   # aparece em /privacidade
   seguranca:
     # Sem valor padrão de propósito: a aplicação não sobe sem um segredo próprio.
     jwt-segredo: ${JWT_SEGREDO}
