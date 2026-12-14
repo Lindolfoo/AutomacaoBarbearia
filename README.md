@@ -42,3 +42,8 @@ O relatório fica em `target/site/jacoco/index.html`.
 ## Como o código está organizado
 
 Veja o [CLAUDE.md](CLAUDE.md), que também orienta o Claude Code e os agentes em `.claude/agents`.
+
+## Contribuir
+
+Fluxo de branches, padrão de commits e versões: [CONTRIBUTING.md](CONTRIBUTING.md). Histórico de versões:
+[CHANGELOG.md](CHANGELOG.md).
