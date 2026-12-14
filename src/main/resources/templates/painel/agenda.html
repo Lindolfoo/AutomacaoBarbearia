@@ -6,7 +6,7 @@
     <div><p class="rotulo" th:text="${@telas.mes(dia)}"></p><h1>Agenda</h1></div>
     <div class="botoes-topo">
         <form th:replace="~{fragmentos/layout :: tema}"></form>
-        <a class="botao pilula" th:href="@{/painel/bloqueios/novo(dia=${dia})}">Bloquear horário</a>
+        <a class="botao pilula" th:if="${usuario.temAgenda()}" th:href="@{/painel/bloqueios/novo(dia=${dia})}">Bloquear horário</a>
     </div>
 </header>
 <main>

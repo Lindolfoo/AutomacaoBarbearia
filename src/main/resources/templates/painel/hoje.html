@@ -30,7 +30,7 @@
                 <small th:text="|com ${a.profissional} · ${@telas.minutos(a.inicio, a.fim)} min|"></small></div>
             <h2><a th:href="@{/painel/agendamentos/{id}(id=${a.id})}" th:text="${a.cliente}"></a></h2>
             <p th:text="|${a.servico} · ${@telas.reaisCurto(a.preco)}|"></p>
-            <form th:replace="~{fragmentos/layout :: baixa(${a})}"></form>
+            <th:block th:if="${usuario.podeAlterar(a.profissionalId)}"><form th:replace="~{fragmentos/layout :: baixa(${a})}"></form></th:block>
         </article>
 
         <th:block th:unless="${#lists.isEmpty(semBaixa)}">
@@ -39,7 +39,7 @@
                 <div class="linha"><h3><a th:href="@{/painel/agendamentos/{id}(id=${a.id})}" th:text="${a.cliente}"></a></h3>
                     <span class="hora" th:text="${@telas.hora(a.inicio, barbearia)}"></span></div>
                 <p th:text="|${a.servico} · ${a.profissional} · ${@telas.reaisCurto(a.preco)}|"></p>
-                <form th:replace="~{fragmentos/layout :: baixa(${a})}"></form>
+                <th:block th:if="${usuario.podeAlterar(a.profissionalId)}"><form th:replace="~{fragmentos/layout :: baixa(${a})}"></form></th:block>
             </article>
         </th:block>
 
@@ -71,7 +71,7 @@
             </ul>
         </th:block>
     </div>
-    <a class="flutuante" th:href="@{/painel/encaixe}" aria-label="Novo encaixe"><svg th:replace="~{fragmentos/layout :: icone('mais')}"></svg></a>
+    <a class="flutuante" th:if="${usuario.temAgenda()}" th:href="@{/painel/encaixe}" aria-label="Novo encaixe"><svg th:replace="~{fragmentos/layout :: icone('mais')}"></svg></a>
 </main>
 <nav th:replace="~{fragmentos/layout :: menu('hoje')}"></nav>
 </body>

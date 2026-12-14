@@ -228,7 +228,10 @@ class PainelTest extends BaseDeIntegracao {
         assertThat(navegador.abrir("/painel").getContentAsString()).contains("Caio", "confirmaram")
                 .doesNotContain("previsto", "/painel/clientes", "/painel/resumo", "/painel/ajustes");
         assertThat(navegador.abrir("/painel/agendamentos/" + id).getContentAsString())
-                .contains("Caio", "Cancelar horário").doesNotContain("Ver ficha");
+                .as("login sem cadastro de profissional ligado só olha").contains("Caio")
+                .doesNotContain("Ver ficha", "Cancelar horário", "Remarcar");
+        assertThat(navegador.abrir("/painel").getContentAsString()).doesNotContain("Novo encaixe");
+        assertThat(navegador.abrir("/painel/agenda").getContentAsString()).doesNotContain("Bloquear horário");
         assertThat(navegador.abrir("/painel/clientes/" + caio).getStatus()).isEqualTo(403);
     }
 

@@ -24,7 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ConsultaAgendaService {
 
-    public record BloqueioView(long id, long profissionalId, String profissional, Instant inicio, Instant fim, String motivo) {
+    /** @param geral feito para todos de uma vez; só o dono remove */
+    public record BloqueioView(long id, long profissionalId, String profissional, Instant inicio, Instant fim, String motivo,
+                               boolean geral) {
     }
 
     /**
@@ -79,7 +81,7 @@ public class ConsultaAgendaService {
 
     private static BloqueioView view(BloqueioAgenda b) {
         return new BloqueioView(b.getId(), b.getProfissional().getId(), b.getProfissional().getNome(),
-                b.getInicio(), b.getFim(), b.getMotivo());
+                b.getInicio(), b.getFim(), b.getMotivo(), b.isGeral());
     }
 
     public VisitasDoCliente visitasDoCliente(long clienteId) {

@@ -9,7 +9,7 @@
     <form class="cartao pilha" th:action="@{/painel/bloqueios}" method="post" hx-boost="true">
         <label>Profissional
             <select name="profissionalId">
-                <option value="">Todos</option>
+                <option value="" th:if="${usuario.dono()}">Todos</option>
                 <option th:each="p : ${profissionais}" th:value="${p.id}" th:text="${p.nome}"></option>
             </select>
         </label>

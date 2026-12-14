@@ -60,7 +60,8 @@ class HojeController {
                 .filter(a -> profissional == null || a.profissionalId() == profissional).toList();
         var pendentes = visiveis.stream().filter(AgendamentoView::pendente).toList();
         var livres = disponibilidade.periodosLivres(hoje).stream()
-                .filter(l -> profissional == null || l.profissionalId() == profissional);
+                .filter(l -> profissional == null || l.profissionalId() == profissional)
+                .filter(l -> usuario.podeAlterar(l.profissionalId())); // vago de colega não é encaixe dele
 
         model.addAttribute("hoje", hoje);
         model.addAttribute("profissionais", catalogo.profissionaisAtivos());

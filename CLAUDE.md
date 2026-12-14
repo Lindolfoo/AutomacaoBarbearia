@@ -72,7 +72,9 @@ necessariamente na ordem de chegada.
 **Segurança**
 - Segredos só em variáveis de ambiente. Não registre em log telefone, conteúdo de mensagem ou token.
 - Endereços em links de e-mail vêm de `app.url-publica`, nunca da requisição.
-- O barbeiro (`Papel.PROFISSIONAL`) não vê faturamento, clientes nem cadastros. Desativar o profissional apaga o login dele.
+- O barbeiro (`Papel.PROFISSIONAL`) não vê faturamento, clientes nem cadastros, e só altera a própria agenda
+  (`UsuarioLogado.exigirAgenda`, conferido no controlador; a dos colegas ele só vê). Bloqueio
+  `geral` (feito para todos) só o dono remove. Desativar o profissional apaga o login dele.
 - Formulários do painel usam `th:action` (inclui o token CSRF). Nada de JavaScript inline (CSP).
 
 **Painel**

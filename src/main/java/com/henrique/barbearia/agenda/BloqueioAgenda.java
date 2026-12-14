@@ -20,11 +20,14 @@ public class BloqueioAgenda extends EntidadeDoTenant {
     private Instant inicio;
     private Instant fim;
     private String motivo;
+    /** Feito para todos de uma vez; só o dono remove. */
+    private boolean geral;
 
-    BloqueioAgenda(Profissional profissional, Intervalo periodo, String motivo) {
+    BloqueioAgenda(Profissional profissional, Intervalo periodo, String motivo, boolean geral) {
         this.profissional = profissional;
         this.inicio = periodo.inicio();
         this.fim = periodo.fim();
         this.motivo = motivo;
+        this.geral = geral;
     }
 }

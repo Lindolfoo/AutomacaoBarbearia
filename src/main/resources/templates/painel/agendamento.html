@@ -11,14 +11,14 @@
         <div class="linha"><p class="rotulo" th:text="${@telas.diaPorExtenso(dia)}"></p><span th:replace="~{fragmentos/layout :: selo(${a.status})}"></span></div>
         <p class="grande" th:text="|${@telas.hora(a.inicio, barbearia)} às ${@telas.hora(a.fim, barbearia)}|"></p>
         <p th:text="|${a.servico} com ${a.profissional} · ${@telas.reaisCurto(a.preco)}|"></p>
-        <th:block th:if="${comecou and a.status.name() != 'CANCELADO'}"><form th:replace="~{fragmentos/layout :: baixa(${a})}"></form></th:block>
+        <th:block th:if="${comecou and a.status.name() != 'CANCELADO' and usuario.podeAlterar(a.profissionalId)}"><form th:replace="~{fragmentos/layout :: baixa(${a})}"></form></th:block>
     </article>
     <div class="dupla">
         <a class="botao" th:if="${usuario.dono()}" th:href="@{/painel/clientes/{id}(id=${a.clienteId})}">Ver ficha</a>
         <a class="botao" th:if="${conversaId}" th:href="@{/painel/conversas/{id}(id=${conversaId})}">Ver conversa</a>
     </div>
-    <a class="botao largo" th:if="${a.pendente()}" th:href="@{/painel/agendamentos/{id}/remarcar(id=${a.id})}">Remarcar</a>
-    <form th:if="${a.pendente() and !comecou}" th:action="@{/painel/agendamentos/{id}/cancelar(id=${a.id})}" method="post" hx-boost="true" hx-push-url="false"
+    <a class="botao largo" th:if="${a.pendente() and usuario.podeAlterar(a.profissionalId)}" th:href="@{/painel/agendamentos/{id}/remarcar(id=${a.id})}">Remarcar</a>
+    <form th:if="${a.pendente() and !comecou and usuario.podeAlterar(a.profissionalId)}" th:action="@{/painel/agendamentos/{id}/cancelar(id=${a.id})}" method="post" hx-boost="true" hx-push-url="false"
           th:attr="hx-confirm=${a.telefone == null} ? 'Cancelar este horário?' : 'Cancelar este horário? O cliente será avisado pelo WhatsApp.'">
         <button class="perigo largo">Cancelar horário</button>
     </form>
