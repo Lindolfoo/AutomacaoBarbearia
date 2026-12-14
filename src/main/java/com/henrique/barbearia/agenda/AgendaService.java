@@ -201,7 +201,7 @@ public class AgendaService {
         if (texto != null && texto.length() > 120) {
             throw new RegraDeNegocioException("O motivo pode ter até 120 caracteres.");
         }
-        travados.forEach(p -> bloqueios.save(new BloqueioAgenda(p, periodo, texto)));
+        travados.forEach(p -> bloqueios.save(new BloqueioAgenda(p, periodo, texto, profissionalId == null)));
     }
 
     public void desbloquear(long bloqueioId) {

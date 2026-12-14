@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /**
@@ -46,9 +47,11 @@ record GradeDoDia(int abre, int fecha, List<Coluna> colunas, Integer agora) {
      *
      * @param expediente da barbearia neste dia; nulo = fechada
      * @param trabalham  horário de cada profissional neste dia; nulo = folga
+     * @param podeMarcar em quais colunas o período livre abre o encaixe
      */
     record Conteudo(Expediente expediente, Map<Long, Expediente> trabalham, List<Profissional> profissionais,
-                    List<AgendamentoView> agendamentos, List<BloqueioView> bloqueios, List<PeriodoLivre> livres) {
+                    List<AgendamentoView> agendamentos, List<BloqueioView> bloqueios, List<PeriodoLivre> livres,
+                    Predicate<Long> podeMarcar) {
     }
 
     public List<Integer> horas() {
@@ -78,7 +81,8 @@ record GradeDoDia(int abre, int fecha, List<Coluna> colunas, Integer agora) {
         for (var l : c.livres()) {
             String hora = Formatos.hora(l.inicio(), fuso);
             adicionar(colunas, l.profissionalId(), regua.bloco("livre", l.inicio(), l.fim(), hora, "Livre", null,
-                    "/painel/encaixe?profissional=" + l.profissionalId() + "&dia=" + dia + "&hora=" + hora));
+                     !c.podeMarcar().test(l.profissionalId()) ? null
+                    : "/painel/encaixe?profissional=" + l.profissionalId() + "&dia=" + dia + "&hora=" + hora));
         }
         for (var a : c.agendamentos()) {
             boolean atual = a.pendente() && !a.inicio().isAfter(agora) && a.fim().isAfter(agora);

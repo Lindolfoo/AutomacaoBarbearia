@@ -4,6 +4,7 @@ import com.henrique.barbearia.agenda.CatalogoService;
 import com.henrique.barbearia.agenda.ConsultaAgendaService;
 import com.henrique.barbearia.core.barbearia.BarbeariaService;
 import com.henrique.barbearia.core.cliente.ClienteService;
+import com.henrique.barbearia.core.seguranca.UsuarioLogado;
 import com.henrique.barbearia.shared.Formatos;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -11,6 +12,8 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,14 +40,17 @@ class EncaixeController {
 
     @GetMapping
     String abrir(@RequestParam(required = false) Long cliente, @RequestParam(required = false) Long profissional,
-                 @RequestParam(required = false) LocalDate dia, @RequestParam(required = false) LocalTime hora, Model model) {
+                 @RequestParam(required = false) LocalDate dia, @RequestParam(required = false) LocalTime hora,
+                 @AuthenticationPrincipal Jwt token, Model model) {
+        var usuario = UsuarioLogado.de(token);
         var agora = LocalTime.now(clock.withZone(barbearias.atual().fuso())).truncatedTo(ChronoUnit.MINUTES);
         model.addAttribute("cliente", cliente == null ? null : clientes.buscarPorId(cliente));
-        model.addAttribute("profissional", profissional);
+        model.addAttribute("profissional", profissional == null ? usuario.profissionalId() : profissional);
         model.addAttribute("dia", dia == null ? consulta.hoje() : dia);
         model.addAttribute("hora", hora == null ? agora : hora);
         model.addAttribute("hoje", consulta.hoje());
-        model.addAttribute("profissionais", catalogo.profissionaisAtivos());
+        model.addAttribute("profissionais", catalogo.profissionaisAtivos().stream()
+                .filter(p -> usuario.podeAlterar(p.getId())).toList());
         model.addAttribute("servicos", catalogo.servicosAtivos());
         return "painel/encaixe";
     }
@@ -68,7 +74,8 @@ class EncaixeController {
     String marcar(@RequestParam(required = false) Long clienteId, @RequestParam(required = false) String nome,
                   @RequestParam(required = false) String telefone, @RequestParam long servicoId,
                   @RequestParam long profissionalId, @RequestParam LocalDate dia, @RequestParam LocalTime hora,
-                  RedirectAttributes avisos) {
+                  @AuthenticationPrincipal Jwt token, RedirectAttributes avisos) {
+        UsuarioLogado.de(token).exigirAgenda(profissionalId);
         var fuso = barbearias.atual().fuso();
         var marcado = encaixes.encaixar(clienteId, nome, telefone, servicoId, profissionalId,
                 dia.atTime(hora).atZone(fuso).toInstant());

@@ -11,7 +11,8 @@
         <p class="grande" th:text="|${@telas.diaEHora(b.inicio, barbearia)}|"></p>
         <p th:text="|até ${@telas.diaEHora(b.fim, barbearia)}|"></p>
     </article>
-    <form th:action="@{/painel/bloqueios/{id}/remover(id=${b.id})}" method="post">
+    <p class="suave" th:if="${b.geral and !usuario.dono()}">Vale para todos os profissionais. Só o dono pode liberar.</p>
+    <form th:if="${usuario.podeAlterar(b.profissionalId) and (usuario.dono() or !b.geral)}" th:action="@{/painel/bloqueios/{id}/remover(id=${b.id})}" method="post">
         <input type="hidden" name="dia" th:value="${dia}">
         <button class="principal largo">Liberar horário</button>
     </form>
