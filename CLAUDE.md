@@ -94,6 +94,12 @@ necessariamente na ordem de chegada.
 - Migração já aplicada não se edita: crie `V<n>__descricao.sql`.
 - Funcionalidade nova vem com teste. Cobertura mínima de 70% em `agenda` e `mensageria`.
 
+## Versionamento
+
+Branch por mudança (`feat/`, `fix/`, `docs/`, `chore/`...), commits no padrão Conventional Commits em português
+(`feat(agenda): adiciona lista de espera`) e merge na `main` por pull request. Detalhes no
+[CONTRIBUTING.md](CONTRIBUTING.md); o que muda para quem usa vai no [CHANGELOG.md](CHANGELOG.md).
+
 ## Agentes (`.claude/agents`)
 
 - `especialista-spring`: dúvidas de arquitetura e boas práticas **antes** de implementar.
