@@ -21,6 +21,11 @@ docker compose up -d                                     # banco
 
 Os serviços, preços, profissionais e horário de funcionamento do ambiente local são **exemplos**.
 
+O painel já abre com movimento: a cada subida, o ambiente local recria **72 clientes fictícios** (telefones
+`(11) 98888-0001` a `98888-0072`) com o último mês de atendimentos, a agenda de hoje e da semana seguinte e
+alguns clientes sumidos para a reativação. As datas acompanham o dia em que você roda, e o que você criar com
+outros clientes fica intacto. Para começar com o painel vazio: `DEMONSTRACAO=false ./mvnw spring-boot:run ...`.
+
 Para recomeçar do zero: `docker compose down -v`.
 
 "Esqueci minha senha" não envia e-mail no ambiente local: o link aparece no terminal.

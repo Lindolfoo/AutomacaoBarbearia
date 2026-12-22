@@ -135,4 +135,9 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
             order by c.ultimaVisita desc
             """)
     List<Sumido> sumidos(Instant visitaAntesDe, Limit limite);
+
+    /** Usado só para recriar a demonstração. O histórico (evento_agenda) sai junto, por ON DELETE CASCADE. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from Agendamento a where a.cliente.id in :clienteIds")
+    int apagarDosClientes(Collection<Long> clienteIds);
 }

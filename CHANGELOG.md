@@ -6,6 +6,11 @@ Tudo o que muda para quem usa o sistema, versão a versão. O formato segue o
 
 ## [Não lançado]
 
+### Ambiente local
+
+- O painel abre com clientes e horários fictícios, recriados a cada subida com datas do dia, para demonstrar o
+  sistema sem cadastrar nada. Desligue com `DEMONSTRACAO=false`.
+
 ## [0.1.0] - 2026-12-14
 
 Primeira versão, para o piloto na Corte Black Barbearia.
