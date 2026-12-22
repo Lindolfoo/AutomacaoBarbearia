@@ -31,3 +31,8 @@ app:
       - { nome: Corte, duracao-min: 30, preco: 35.00 }
       - { nome: Barba, duracao-min: 30, preco: 25.00 }
       - { nome: Corte + Barba, duracao-min: 60, preco: 55.00 }
+  # Clientes e horários fictícios, recriados a cada subida para o painel ter o que mostrar.
+  # Só funciona com o WhatsApp simulado. Desligue com DEMONSTRACAO=false.
+  demonstracao:
+    ativa: ${DEMONSTRACAO:true}
+    phone-number-id: ${app.cadastro-inicial.phone-number-id}
